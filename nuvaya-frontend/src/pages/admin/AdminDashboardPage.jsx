@@ -43,6 +43,35 @@ export default function AdminDashboardPage() {
   const [orders, setOrders] = useState([]);
   const [orderSearch, setOrderSearch] = useState('');
   const [orderStatusFilter, setOrderStatusFilter] = useState('ALL');
+  const [showBarcodeMapper, setShowBarcodeMapper] = useState(false);
+  const [barcodeMapperSearch, setBarcodeMapperSearch] = useState('');
+  const [barcodeDrafts, setBarcodeDrafts] = useState({});
+  const [savingBarcodeId, setSavingBarcodeId] = useState(null);
+
+  const buildGeneratedBarcode = (skuVal, colorVal, idx = 0) => {
+    const cleanSku = String(skuVal || 'NUV').trim().toUpperCase().replace(/[^A-Z0-9-]+/g, '-').replace(/^-|-$/g, '');
+    const cleanColor = String(colorVal || `CLR${idx + 1}`).trim().toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const suffix = String(Math.floor(100 + Math.random() * 900));
+    return `${cleanSku}-${cleanColor}-${suffix}`;
+  };
+
+  const saveMappedColorBarcode = async (colorId, barcodeValue, fallbackBarcode) => {
+    const finalCode = String(barcodeValue ?? fallbackBarcode ?? '').trim().toUpperCase();
+    setSavingBarcodeId(colorId);
+    try {
+      const res = await axiosClient.patch(`/admin/products/colors/${colorId}/barcode`, { barcode: finalCode });
+      const savedCode = res?.data?.barcode || finalCode;
+      setProducts((prev) => prev.map((pr) => ({
+        ...pr,
+        colors: (pr.colors || []).map((c) => (c.id === colorId ? { ...c, barcode: savedCode } : c))
+      })));
+      setBarcodeDrafts((prev) => ({ ...prev, [colorId]: savedCode }));
+    } catch (err) {
+      alert(err?.response?.data?.message || 'Failed to save barcode mapping');
+    } finally {
+      setSavingBarcodeId(null);
+    }
+  };
 
   const getOrderItemImage = (it) => {
     if (it.imageUrl) return it.imageUrl;
@@ -683,6 +712,110 @@ export default function AdminDashboardPage() {
               )}
             </div>
 
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 16, background: '#fff', padding: '14px 18px', borderRadius: 14, border: '1px solid var(--border-sand)' }}>
+              <div>
+                <strong style={{ color: 'var(--brand-plum)', fontSize: '0.96rem' }}>Physical Garment Barcode Mapping</strong>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                  Map physical hang-tag barcodes to existing fabrics & colors, or print labels for new stock.
+                </div>
+              </div>
+              <button
+                type="button"
+                className="btn-outline"
+                onClick={() => setShowBarcodeMapper((v) => !v)}
+                style={{ padding: '8px 16px', fontSize: '0.82rem', fontWeight: 700 }}
+              >
+                {showBarcodeMapper ? 'Hide Barcode Mapper' : 'Map Existing Physical Barcodes'}
+              </button>
+            </div>
+
+            {showBarcodeMapper && (() => {
+              const mq = barcodeMapperSearch.trim().toLowerCase();
+              const variantRows = [];
+              (products || []).forEach((pr) => {
+                (pr.colors || []).forEach((c) => {
+                  const defaultBc = c.barcode || `${pr.sku}-${String(c.name || '').trim().toUpperCase().replace(/[^A-Z0-9]+/g, '-')}`;
+                  const draftVal = barcodeDrafts[c.id] !== undefined ? barcodeDrafts[c.id] : defaultBc;
+                  const hay = `${pr.name} ${pr.sku} ${pr.fabric || ''} ${c.name} ${draftVal}`.toLowerCase();
+                  if (!mq || hay.includes(mq)) {
+                    variantRows.push({ pr, c, defaultBc, draftVal });
+                  }
+                });
+              });
+              return (
+                <div style={{ background: '#fff', padding: 22, borderRadius: 16, border: '1.5px solid var(--brand-gold)', marginBottom: 24, display: 'grid', gap: 14 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                    <div>
+                      <h3 style={{ fontSize: '1.25rem', color: 'var(--brand-plum)', margin: 0 }}>Existing Inventory — Physical Barcode Mapper ({variantRows.length})</h3>
+                      <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                        Click any barcode box, scan your physical barcode sticker (or type it), and press <strong>Enter</strong> or <strong>Save</strong>.
+                      </div>
+                    </div>
+                    <input
+                      type="text"
+                      value={barcodeMapperSearch}
+                      onChange={(e) => setBarcodeMapperSearch(e.target.value)}
+                      placeholder="Filter by product, SKU, fabric, color, or barcode..."
+                      style={{ ...inp, maxWidth: 320 }}
+                    />
+                  </div>
+                  <div style={{ display: 'grid', gap: 8, maxHeight: 440, overflowY: 'auto', paddingRight: 4 }}>
+                    {variantRows.map(({ pr, c, defaultBc, draftVal }) => (
+                      <div key={c.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap', padding: '9px 12px', borderRadius: 10, border: '1px solid var(--border-sand)', background: '#FAF7F2' }}>
+                        <div style={{ minWidth: 220, flex: 1 }}>
+                          <div style={{ fontWeight: 700, color: 'var(--brand-plum)', fontSize: '0.9rem' }}>
+                            {pr.name} <span style={{ fontFamily: 'monospace', fontSize: '0.78rem', color: 'var(--text-muted)' }}>({pr.sku})</span>
+                          </div>
+                          <div style={{ fontSize: '0.8rem', color: '#444', display: 'flex', alignItems: 'center', gap: 6, marginTop: 2 }}>
+                            <span style={{ display: 'inline-block', width: 11, height: 11, borderRadius: '50%', background: c.hexCode || '#222', border: '1px solid #999' }} />
+                            <span>Color: <strong>{c.name}</strong></span>
+                            {pr.fabric && <span>• Fabric: <strong>{pr.fabric}</strong></span>}
+                          </div>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                          <input
+                            type="text"
+                            value={draftVal}
+                            onChange={(e) => setBarcodeDrafts((prev) => ({ ...prev, [c.id]: e.target.value }))}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                saveMappedColorBarcode(c.id, draftVal, defaultBc);
+                              }
+                            }}
+                            placeholder="Scan or enter physical barcode"
+                            style={{ ...inp, width: 220, fontFamily: 'monospace', fontSize: '0.82rem', background: '#fff' }}
+                          />
+                          <button
+                            type="button"
+                            disabled={savingBarcodeId === c.id}
+                            onClick={() => saveMappedColorBarcode(c.id, draftVal, defaultBc)}
+                            style={{ padding: '8px 13px', borderRadius: 8, border: 'none', background: 'var(--brand-plum)', color: '#fff', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}
+                          >
+                            {savingBarcodeId === c.id ? 'Saving...' : 'Save'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => printFabricBarcodeTag({
+                              barcode: draftVal || defaultBc,
+                              sku: pr.sku,
+                              productName: pr.name,
+                              fabric: pr.fabric,
+                              colorName: c.name,
+                              price: pr.discountPrice || pr.basePrice
+                            })}
+                            style={{ padding: '8px 11px', borderRadius: 8, border: '1px solid var(--brand-gold)', background: '#FFF8E7', color: 'var(--brand-plum)', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer' }}
+                          >
+                            Print Tag
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
+
             {showAddForm && (
               <form onSubmit={handleSaveProduct} style={{ background: '#fff', padding: 28, borderRadius: 16, border: '1.5px solid var(--brand-gold)', marginBottom: 28, display: 'grid', gap: 18, boxShadow: '0 10px 30px rgba(44,20,31,0.08)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, borderBottom: '1px solid var(--border-sand)', paddingBottom: 12 }}>
@@ -832,12 +965,34 @@ export default function AdminDashboardPage() {
                 </div>
 
                 <div style={boxSection}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
                     <strong>Fabric Color Variants & Barcodes</strong>
-                    <button type="button" className="btn-outline" style={{ padding: '6px 12px', fontSize: '0.8rem' }}
-                      onClick={() => setForm({ ...form, colors: [...form.colors, { name: '', hexCode: '#7B5E4B', barcode: '', inStock: true }] })}>
-                      + Add Color & Barcode
-                    </button>
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        className="btn-outline"
+                        style={{ padding: '6px 12px', fontSize: '0.8rem', borderColor: 'var(--brand-gold)', color: 'var(--brand-plum)' }}
+                        onClick={() => {
+                          const next = form.colors.map((c, idx) => ({
+                            ...c,
+                            barcode: buildGeneratedBarcode(form.sku, c.name, idx)
+                          }));
+                          setForm({ ...form, colors: next });
+                        }}
+                      >
+                        Generate Barcodes for All Colors
+                      </button>
+                      <button type="button" className="btn-outline" style={{ padding: '6px 12px', fontSize: '0.8rem' }}
+                        onClick={() => {
+                          const nextIdx = form.colors.length;
+                          setForm({
+                            ...form,
+                            colors: [...form.colors, { name: '', hexCode: '#7B5E4B', barcode: buildGeneratedBarcode(form.sku, '', nextIdx), inStock: true }]
+                          });
+                        }}>
+                        + Add Color & Barcode
+                      </button>
+                    </div>
                   </div>
                   <div style={{ display: 'grid', gap: 8 }}>
                     {form.colors.map((c, idx) => {
@@ -863,6 +1018,18 @@ export default function AdminDashboardPage() {
                               next[idx].hexCode = e.target.value;
                               setForm({ ...form, colors: next });
                             }} style={{ width: 42, height: 38, border: 'none', background: 'none', cursor: 'pointer' }} />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const next = [...form.colors];
+                              next[idx].barcode = buildGeneratedBarcode(form.sku, c.name, idx);
+                              setForm({ ...form, colors: next });
+                            }}
+                            title="Generate Unique Barcode for this Fabric & Color"
+                            style={{ padding: '7px 10px', borderRadius: 8, border: '1px solid #B7DEC9', background: '#EEF6F2', color: '#1E6F50', fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}
+                          >
+                            Generate
+                          </button>
                           <button
                             type="button"
                             onClick={() => printFabricBarcodeTag({

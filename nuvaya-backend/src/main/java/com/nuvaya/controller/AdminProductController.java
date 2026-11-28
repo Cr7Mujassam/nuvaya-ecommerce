@@ -3,6 +3,7 @@ package com.nuvaya.controller;
 import com.nuvaya.dto.request.ProductRequest;
 import com.nuvaya.dto.response.ProductResponse;
 import com.nuvaya.entity.ProductCategory;
+import com.nuvaya.entity.ProductColor;
 import com.nuvaya.entity.enums.OrderStatus;
 import com.nuvaya.entity.enums.ProductStatus;
 import com.nuvaya.repository.*;
@@ -27,6 +28,7 @@ public class AdminProductController {
     private final OrderService orderService;
     private final ProductCategoryRepository categoryRepository;
     private final ImageStorageService storageService;
+    private final ProductColorRepository productColorRepository;
 
     @GetMapping("/dashboard")
     public ResponseEntity<Object> dashboard() {
@@ -63,6 +65,22 @@ public class AdminProductController {
         return ResponseEntity.noContent().build();
     }
 
+
+    @PatchMapping("/products/colors/{colorId}/barcode")
+    public ResponseEntity<Object> updateColorBarcode(@PathVariable Long colorId, @RequestBody Map<String, String> body) {
+        ProductColor color = productColorRepository.findById(colorId)
+                .orElseThrow(() -> new RuntimeException("Color variant not found: " + colorId));
+        String raw = body != null ? body.get("barcode") : null;
+        String clean = raw == null ? "" : raw.trim().toUpperCase();
+        if (clean.isEmpty()) {
+            String sku = color.getProduct() != null && color.getProduct().getSku() != null ? color.getProduct().getSku().trim() : "NUV";
+            String slug = color.getName() != null ? color.getName().trim().toUpperCase().replaceAll("[^A-Z0-9]+", "-").replaceAll("^-|-$", "") : "STD";
+            clean = sku + "-" + slug;
+        }
+        color.setBarcode(clean);
+        productColorRepository.save(color);
+        return ResponseEntity.ok(Map.of("id", color.getId(), "name", color.getName(), "barcode", color.getBarcode()));
+    }
 
     @PostMapping("/uploads/image")
     public ResponseEntity<Object> uploadImage(@RequestParam("file") MultipartFile file) {
