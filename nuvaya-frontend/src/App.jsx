@@ -9,6 +9,7 @@ import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
 import GlobalLoadingOverlay from './components/common/GlobalLoadingOverlay';
 import NuvayaHelperChat from './components/common/NuvayaHelperChat';
+import InstallAppBanner from './components/common/InstallAppBanner';
 import CartDrawer from './components/cart/CartDrawer';
 import HomePage from './pages/store/HomePage';
 import ShopPage from './pages/store/ShopPage';
@@ -98,6 +99,7 @@ export default function App() {
         </main>
         <Footer />
         <NuvayaHelperChat />
+        <InstallAppBanner />
       </CartProvider>
     </WishlistProvider>
     </BrowserRouter>
