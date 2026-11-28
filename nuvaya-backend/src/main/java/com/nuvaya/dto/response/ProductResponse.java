@@ -43,6 +43,7 @@ public class ProductResponse {
         private Long id;
         private String name;
         private String hexCode;
+        private String barcode;
         private boolean inStock;
     }
 

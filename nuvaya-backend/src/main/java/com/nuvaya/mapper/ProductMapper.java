@@ -50,8 +50,12 @@ public class ProductMapper {
                 .everydayHijab(Boolean.TRUE.equals(p.getEverydayHijab()))
                 .deliveryChargeType(p.getDeliveryChargeType())
                 .deliveryChargeAmount(p.getDeliveryChargeAmount())
-                .colors(p.getColors().stream().map(c -> ProductResponse.ColorView.builder()
-                        .id(c.getId()).name(c.getName()).hexCode(c.getHexCode()).inStock(c.isInStock()).build()).toList())
+                .colors(p.getColors().stream().map(c -> {
+                    String colorSlug = c.getName() != null ? c.getName().trim().toUpperCase().replaceAll("[^A-Z0-9]+", "-").replaceAll("^-|-$", "") : "STD";
+                    String bc = (c.getBarcode() != null && !c.getBarcode().isBlank()) ? c.getBarcode().trim() : (p.getSku() + "-" + colorSlug);
+                    return ProductResponse.ColorView.builder()
+                            .id(c.getId()).name(c.getName()).hexCode(c.getHexCode()).barcode(bc).inStock(c.isInStock()).build();
+                }).toList())
                 .images(p.getImages().stream().map(i -> ProductResponse.ImageView.builder()
                         .id(i.getId()).imageUrl(i.getImageUrl()).colorName(i.getColorName()).primaryImage(i.isPrimaryImage()).build()).toList())
                 .packs(p.getPacks().stream().filter(pk -> pk.isActive()).map(pk -> ProductResponse.PackView.builder()

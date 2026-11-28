@@ -15,6 +15,10 @@ public class OrderItem {
     private Long productId;
     @Column(length = 80)
     private String sku;
+    @Column(length = 100)
+    private String barcode;
+    @Column(length = 100)
+    private String fabric;
     @Column(nullable = false, length = 180)
     private String productName;
     @Column(length = 60)

@@ -127,7 +127,14 @@ public class OrderService {
                     ? String.join(", ", itemReq.getMixedColors()) : null;
 
             order.getItems().add(OrderItem.builder()
-                    .order(order).productId(product.getId()).sku(product.getSku()).productName(product.getName())
+                    .order(order).productId(product.getId()).sku(product.getSku())
+                    .barcode(product.getColors().stream()
+                            .filter(c -> itemReq.getSelectedColor() != null && c.getName().equalsIgnoreCase(itemReq.getSelectedColor().trim()))
+                            .map(c -> (c.getBarcode() != null && !c.getBarcode().isBlank()) ? c.getBarcode().trim() : (product.getSku() + "-" + c.getName().trim().toUpperCase().replaceAll("[^A-Z0-9]+", "-")))
+                            .findFirst()
+                            .orElse(product.getSku()))
+                    .fabric(product.getFabric())
+                    .productName(product.getName())
                     .selectedColor(itemReq.getSelectedColor()).mixedColorsSummary(mixed)
                     .selectedSize(itemReq.getSelectedSize()).packName(packName)
                     .pieceCount(pieceCount).quantity(qty).unitPrice(effPrice).lineTotal(lineEff).build());

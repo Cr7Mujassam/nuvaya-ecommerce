@@ -36,6 +36,7 @@ public class ProductRequest {
     public static class ColorDto {
         private String name;
         private String hexCode;
+        private String barcode;
         private boolean inStock = true;
     }
 

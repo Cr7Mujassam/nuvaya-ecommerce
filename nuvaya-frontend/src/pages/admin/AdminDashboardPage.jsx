@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { downloadOrderBillPdf } from '../../utils/orderBillPdf';
+import { printFabricBarcodeTag } from '../../utils/barcodeTag';
 import {
   Plus, Trash2, Upload, Package, ShoppingBag, Settings,
   LayoutDashboard, Layers, LogOut, Sparkles, AlertTriangle, CheckCircle2, ExternalLink, Pencil, X, Star, BadgeCheck, MessageSquareReply, Wallet
@@ -27,7 +28,7 @@ const emptyProductForm = {
   everydayHijab: false,
   deliveryChargeType: 'FREE',
   deliveryChargeAmount: 0,
-  colors: [{ name: 'Black', hexCode: '#191817', inStock: true }],
+  colors: [{ name: 'Black', hexCode: '#191817', barcode: '', inStock: true }],
   images: [],
   packs: [],
 };
@@ -193,8 +194,8 @@ export default function AdminDashboardPage() {
       deliveryChargeType: product.deliveryChargeType || 'FREE',
       deliveryChargeAmount: product.deliveryChargeAmount ?? 0,
       colors: product.colors?.length
-        ? product.colors.map((c) => ({ name: c.name, hexCode: c.hexCode || '#191817', inStock: c.inStock ?? true }))
-        : [{ name: 'Black', hexCode: '#191817', inStock: true }],
+        ? product.colors.map((c) => ({ name: c.name, hexCode: c.hexCode || '#191817', barcode: c.barcode || '', inStock: c.inStock ?? true }))
+        : [{ name: 'Black', hexCode: '#191817', barcode: '', inStock: true }],
       images: product.images?.length
         ? product.images.map((im, idx) => ({
             imageUrl: im.imageUrl,
@@ -832,32 +833,57 @@ export default function AdminDashboardPage() {
 
                 <div style={boxSection}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                    <strong>Color Variants</strong>
+                    <strong>Fabric Color Variants & Barcodes</strong>
                     <button type="button" className="btn-outline" style={{ padding: '6px 12px', fontSize: '0.8rem' }}
-                      onClick={() => setForm({ ...form, colors: [...form.colors, { name: '', hexCode: '#7B5E4B', inStock: true }] })}>
-                      + Add Color
+                      onClick={() => setForm({ ...form, colors: [...form.colors, { name: '', hexCode: '#7B5E4B', barcode: '', inStock: true }] })}>
+                      + Add Color & Barcode
                     </button>
                   </div>
                   <div style={{ display: 'grid', gap: 8 }}>
-                    {form.colors.map((c, idx) => (
-                      <div key={idx} style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                        <input placeholder="Color Name (e.g. Mocha)" value={c.name}
-                          onChange={(e) => {
-                            const next = [...form.colors];
-                            next[idx].name = e.target.value;
-                            setForm({ ...form, colors: next });
-                          }} style={inp} />
-                        <input type="color" value={c.hexCode}
-                          onChange={(e) => {
-                            const next = [...form.colors];
-                            next[idx].hexCode = e.target.value;
-                            setForm({ ...form, colors: next });
-                          }} style={{ width: 46, height: 38, border: 'none', background: 'none', cursor: 'pointer' }} />
-                        <button type="button" onClick={() => setForm({ ...form, colors: form.colors.filter((_, i) => i !== idx) })} style={{ background: 'none', border: 'none', color: '#9E2A2B', cursor: 'pointer' }}>
-                          <Trash2 size={16} />
-                        </button>
-                      </div>
-                    ))}
+                    {form.colors.map((c, idx) => {
+                      const autoBarcode = `${(form.sku || 'NUV').trim()}-${(c.name || `CLR${idx + 1}`).trim().toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+                      const effectiveBarcode = (c.barcode && c.barcode.trim()) ? c.barcode.trim() : autoBarcode;
+                      return (
+                        <div key={idx} style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                          <input placeholder="Color Name (e.g. Mocha)" value={c.name}
+                            onChange={(e) => {
+                              const next = [...form.colors];
+                              next[idx].name = e.target.value;
+                              setForm({ ...form, colors: next });
+                            }} style={{ ...inp, flex: 1, minWidth: 140 }} />
+                          <input placeholder={`Barcode (auto: ${autoBarcode})`} value={c.barcode || ''}
+                            onChange={(e) => {
+                              const next = [...form.colors];
+                              next[idx].barcode = e.target.value;
+                              setForm({ ...form, colors: next });
+                            }} style={{ ...inp, flex: 1.2, minWidth: 185, fontFamily: 'monospace', fontSize: '0.82rem' }} />
+                          <input type="color" value={c.hexCode}
+                            onChange={(e) => {
+                              const next = [...form.colors];
+                              next[idx].hexCode = e.target.value;
+                              setForm({ ...form, colors: next });
+                            }} style={{ width: 42, height: 38, border: 'none', background: 'none', cursor: 'pointer' }} />
+                          <button
+                            type="button"
+                            onClick={() => printFabricBarcodeTag({
+                              barcode: effectiveBarcode,
+                              sku: form.sku,
+                              productName: form.name,
+                              fabric: form.fabric,
+                              colorName: c.name,
+                              price: form.discountPrice || form.basePrice
+                            })}
+                            title="Print Physical Fabric/Color Barcode Tag"
+                            style={{ padding: '7px 10px', borderRadius: 8, border: '1px solid var(--brand-gold)', background: '#FFF8E7', color: 'var(--brand-plum)', fontSize: '0.76rem', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}
+                          >
+                            Print Tag
+                          </button>
+                          <button type="button" onClick={() => setForm({ ...form, colors: form.colors.filter((_, i) => i !== idx) })} style={{ background: 'none', border: 'none', color: '#9E2A2B', cursor: 'pointer' }}>
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -1161,7 +1187,9 @@ export default function AdminDashboardPage() {
             const refMatch = String(o.orderReference || '').toLowerCase().includes(q);
             const custMatch = String(o.customerName || '').toLowerCase().includes(q) || String(o.customerMobile || '').toLowerCase().includes(q);
             const itemMatch = (o.items || []).some((it) =>
+              String(it.barcode || '').toLowerCase().includes(q) ||
               String(it.sku || '').toLowerCase().includes(q) ||
+              String(it.fabric || '').toLowerCase().includes(q) ||
               String(it.productName || '').toLowerCase().includes(q) ||
               String(it.selectedColor || '').toLowerCase().includes(q)
             );
@@ -1177,7 +1205,7 @@ export default function AdminDashboardPage() {
                     type="text"
                     value={orderSearch}
                     onChange={(e) => setOrderSearch(e.target.value)}
-                    placeholder="Search SKU, item, order ID, or customer..."
+                    placeholder="Scan/Search Barcode, SKU, fabric, color, or order ID..."
                     style={{ padding: '9px 14px', borderRadius: 10, border: '1px solid var(--border-sand)', background: '#fff', minWidth: 270, fontSize: '0.88rem' }}
                   />
                   <select
@@ -1210,9 +1238,12 @@ export default function AdminDashboardPage() {
                     <div style={{ fontSize: '0.86rem', marginTop: 10, color: 'var(--brand-plum)', display: 'grid', gap: 5 }}>
                       {(o.items || []).map((it, idx) => {
                         const skuText = it.sku || `PRD-${it.productId}`;
+                        const barcodeText = it.barcode || (it.selectedColor ? `${skuText}-${String(it.selectedColor).trim().toUpperCase().replace(/[^A-Z0-9]+/g, '-')}` : skuText);
                         const itemImg = getOrderItemImage(it);
                         const isMatch = q && (
+                          String(barcodeText).toLowerCase().includes(q) ||
                           String(it.sku || '').toLowerCase().includes(q) ||
+                          String(it.fabric || '').toLowerCase().includes(q) ||
                           String(it.productName || '').toLowerCase().includes(q) ||
                           String(it.selectedColor || '').toLowerCase().includes(q)
                         );
@@ -1221,10 +1252,10 @@ export default function AdminDashboardPage() {
                             {itemImg && (
                               <img
                                 src={itemImg}
-                                alt={`${skuText} - ${it.productName}`}
+                                alt={`${barcodeText} - ${it.productName}`}
                                 style={{
-                                  width: isMatch ? 54 : 36,
-                                  height: isMatch ? 54 : 36,
+                                  width: isMatch ? 58 : 36,
+                                  height: isMatch ? 58 : 36,
                                   objectFit: 'cover',
                                   borderRadius: 7,
                                   border: isMatch ? '2px solid var(--brand-gold)' : '1px solid var(--border-sand)',
@@ -1233,11 +1264,14 @@ export default function AdminDashboardPage() {
                                 }}
                               />
                             )}
-                            <span style={{ fontFamily: 'monospace', fontSize: '0.76rem', fontWeight: 700, padding: '2px 7px', borderRadius: 5, background: '#F4EFEA', color: 'var(--brand-plum)', border: '1px solid var(--border-sand)' }}>
+                            <span style={{ fontFamily: 'monospace', fontSize: '0.75rem', fontWeight: 800, padding: '2px 7px', borderRadius: 5, background: '#EEF6F2', color: '#1E6F50', border: '1px solid #B7DEC9' }}>
+                              BARCODE: {barcodeText}
+                            </span>
+                            <span style={{ fontFamily: 'monospace', fontSize: '0.75rem', fontWeight: 700, padding: '2px 7px', borderRadius: 5, background: '#F4EFEA', color: 'var(--brand-plum)', border: '1px solid var(--border-sand)' }}>
                               SKU: {skuText}
                             </span>
                             <span>
-                              <strong>{it.productName}</strong> [{it.packName}] {it.selectedColor ? `(${it.selectedColor})` : ''} × <strong>{it.quantity}</strong>
+                              <strong>{it.productName}</strong>{it.fabric ? ` • ${it.fabric}` : ''} [{it.packName}] {it.selectedColor ? `(${it.selectedColor})` : ''} × <strong>{it.quantity}</strong>
                             </span>
                           </div>
                         );

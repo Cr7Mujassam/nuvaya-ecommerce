@@ -177,8 +177,11 @@ public class ProductService {
         if (req.getColors() != null) {
             int i = 1;
             for (ProductRequest.ColorDto c : req.getColors()) {
+                String rawBc = c.getBarcode() != null ? c.getBarcode().trim() : "";
+                String colorSlug = c.getName() != null ? c.getName().trim().toUpperCase().replaceAll("[^A-Z0-9]+", "-").replaceAll("^-|-$", "") : "STD";
+                String finalBc = rawBc.isEmpty() ? (p.getSku() + "-" + colorSlug) : rawBc.toUpperCase();
                 p.getColors().add(ProductColor.builder()
-                        .product(p).name(c.getName()).hexCode(c.getHexCode()).inStock(c.isInStock()).displayOrder(i++).build());
+                        .product(p).name(c.getName()).hexCode(c.getHexCode()).barcode(finalBc).inStock(c.isInStock()).displayOrder(i++).build());
             }
         }
         if (req.getImages() != null) {

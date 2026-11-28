@@ -39,6 +39,8 @@ public class OrderResponse {
     public static class OrderItemView {
         private Long productId;
         private String sku;
+        private String barcode;
+        private String fabric;
         private String productName;
         private String selectedColor;
         private String mixedColorsSummary;

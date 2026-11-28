@@ -14,6 +14,8 @@ public class ProductColor {
     private String name;
     @Column(nullable = false, length = 20)
     private String hexCode;
+    @Column(length = 80)
+    private String barcode;
     @Column(nullable = false) @Builder.Default
     private boolean inStock = true;
     @Column(nullable = false) @Builder.Default
