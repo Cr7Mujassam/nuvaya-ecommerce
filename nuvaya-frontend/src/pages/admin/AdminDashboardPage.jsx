@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { downloadOrderBillPdf } from '../../utils/orderBillPdf';
-import { printFabricBarcodeTag } from '../../utils/barcodeTag';
+import { printFabricBarcodeTag, printBulkBarcodeTagSheet } from '../../utils/barcodeTag';
 import {
   Plus, Trash2, Upload, Package, ShoppingBag, Settings,
   LayoutDashboard, Layers, LogOut, Sparkles, AlertTriangle, CheckCircle2, ExternalLink, Pencil, X, Star, BadgeCheck, MessageSquareReply, Wallet
@@ -47,6 +47,98 @@ export default function AdminDashboardPage() {
   const [barcodeMapperSearch, setBarcodeMapperSearch] = useState('');
   const [barcodeDrafts, setBarcodeDrafts] = useState({});
   const [savingBarcodeId, setSavingBarcodeId] = useState(null);
+  const [verifiedPackKeys, setVerifiedPackKeys] = useState({});
+  const [cameraScanOpen, setCameraScanOpen] = useState(false);
+  const [cameraScanError, setCameraScanError] = useState('');
+  const videoScanRef = useRef(null);
+  const orderSearchInputRef = useRef(null);
+
+  const playScanBeep = () => {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = 880;
+      gain.gain.value = 0.08;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.12);
+    } catch (_) {}
+  };
+
+  const handleBarcodeScanned = (rawCode) => {
+    const clean = String(rawCode || '').trim();
+    if (!clean) return;
+    setOrderSearch(clean);
+    const qLower = clean.toLowerCase();
+    let matchedCount = 0;
+    const nextVerified = { ...verifiedPackKeys };
+    (orders || []).forEach((o) => {
+      (o.items || []).forEach((it, idx) => {
+        const skuText = it.sku || `PRD-${it.productId}`;
+        const bcText = it.barcode || (it.selectedColor ? `${skuText}-${String(it.selectedColor).trim().toUpperCase().replace(/[^A-Z0-9]+/g, '-')}` : skuText);
+        if (String(bcText).toLowerCase() === qLower || String(skuText).toLowerCase() === qLower) {
+          nextVerified[`${o.id}-${idx}`] = true;
+          matchedCount += 1;
+        }
+      });
+    });
+    if (matchedCount > 0) {
+      setVerifiedPackKeys(nextVerified);
+      playScanBeep();
+    }
+  };
+
+  useEffect(() => {
+    if (!cameraScanOpen) return undefined;
+    let stream = null;
+    let timer = null;
+    let cancelled = false;
+
+    const startCamera = async () => {
+      setCameraScanError('');
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        if (cancelled) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        if (videoScanRef.current) {
+          videoScanRef.current.srcObject = stream;
+          await videoScanRef.current.play();
+        }
+        if ('BarcodeDetector' in window) {
+          const detector = new window.BarcodeDetector({
+            formats: ['code_128', 'code_39', 'ean_13', 'ean_8', 'qr_code', 'upc_a', 'upc_e']
+          });
+          timer = setInterval(async () => {
+            if (!videoScanRef.current || videoScanRef.current.readyState < 2) return;
+            try {
+              const codes = await detector.detect(videoScanRef.current);
+              if (codes && codes.length > 0 && codes[0].rawValue) {
+                const detected = codes[0].rawValue.trim();
+                handleBarcodeScanned(detected);
+                setCameraScanOpen(false);
+              }
+            } catch (_) {}
+          }, 450);
+        } else {
+          setCameraScanError('Live camera auto-detect is supported on Chrome/Android. On Safari, use a USB/Bluetooth barcode scanner or type the barcode below.');
+        }
+      } catch (err) {
+        setCameraScanError('Camera access denied or unavailable. Please allow camera permission or use the barcode input box.');
+      }
+    };
+
+    startCamera();
+    return () => {
+      cancelled = true;
+      if (timer) clearInterval(timer);
+      if (stream) stream.getTracks().forEach((t) => t.stop());
+    };
+  }, [cameraScanOpen]);
 
   const buildGeneratedBarcode = (skuVal, colorVal, idx = 0) => {
     const cleanSku = String(skuVal || 'NUV').trim().toUpperCase().replace(/[^A-Z0-9-]+/g, '-').replace(/^-|-$/g, '');
@@ -751,13 +843,29 @@ export default function AdminDashboardPage() {
                         Click any barcode box, scan your physical barcode sticker (or type it), and press <strong>Enter</strong> or <strong>Save</strong>.
                       </div>
                     </div>
-                    <input
-                      type="text"
-                      value={barcodeMapperSearch}
-                      onChange={(e) => setBarcodeMapperSearch(e.target.value)}
-                      placeholder="Filter by product, SKU, fabric, color, or barcode..."
-                      style={{ ...inp, maxWidth: 320 }}
-                    />
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                      <input
+                        type="text"
+                        value={barcodeMapperSearch}
+                        onChange={(e) => setBarcodeMapperSearch(e.target.value)}
+                        placeholder="Filter by product, SKU, fabric, color, or barcode..."
+                        style={{ ...inp, maxWidth: 300 }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => printBulkBarcodeTagSheet(variantRows.map(({ pr, c, defaultBc, draftVal }) => ({
+                          barcode: draftVal || defaultBc,
+                          sku: pr.sku,
+                          productName: pr.name,
+                          fabric: pr.fabric,
+                          colorName: c.name,
+                          price: pr.discountPrice || pr.basePrice
+                        })))}
+                        style={{ padding: '9px 14px', borderRadius: 8, border: '1px solid var(--brand-gold)', background: '#FFF8E7', color: 'var(--brand-plum)', fontSize: '0.8rem', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}
+                      >
+                        Print Label Sheet ({variantRows.length})
+                      </button>
+                    </div>
                   </div>
                   <div style={{ display: 'grid', gap: 8, maxHeight: 440, overflowY: 'auto', paddingRight: 4 }}>
                     {variantRows.map(({ pr, c, defaultBc, draftVal }) => (
@@ -1366,15 +1474,43 @@ export default function AdminDashboardPage() {
           return (
             <div style={{ display: 'grid', gap: 14 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-                <h2 style={{ fontSize: '1.8rem', color: 'var(--brand-plum)', margin: 0 }}>Customer Orders & Packing Desk</h2>
-                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+                <div>
+                  <h2 style={{ fontSize: '1.8rem', color: 'var(--brand-plum)', margin: 0 }}>Customer Orders & Packing Desk</h2>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                    Scan physical garment barcode with camera or scanner to verify & highlight matching order items.
+                  </div>
+                </div>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
                   <input
+                    ref={orderSearchInputRef}
                     type="text"
                     value={orderSearch}
                     onChange={(e) => setOrderSearch(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleBarcodeScanned(orderSearch);
+                      }
+                    }}
                     placeholder="Scan/Search Barcode, SKU, fabric, color, or order ID..."
-                    style={{ padding: '9px 14px', borderRadius: 10, border: '1px solid var(--border-sand)', background: '#fff', minWidth: 270, fontSize: '0.88rem' }}
+                    style={{ padding: '9px 14px', borderRadius: 10, border: '1.5px solid var(--brand-gold)', background: '#fff', minWidth: 270, fontSize: '0.88rem', fontFamily: 'monospace' }}
                   />
+                  <button
+                    type="button"
+                    onClick={() => setCameraScanOpen((v) => !v)}
+                    style={{ padding: '9px 13px', borderRadius: 10, border: '1px solid var(--brand-plum)', background: cameraScanOpen ? 'var(--brand-plum)' : '#FFF8E7', color: cameraScanOpen ? '#fff' : 'var(--brand-plum)', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer' }}
+                  >
+                    {cameraScanOpen ? 'Close Scanner' : 'Scan Barcode (Camera)'}
+                  </button>
+                  {orderSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setOrderSearch('')}
+                      style={{ padding: '9px 11px', borderRadius: 10, border: '1px solid var(--border-sand)', background: '#fff', color: '#555', fontWeight: 600, fontSize: '0.82rem', cursor: 'pointer' }}
+                    >
+                      Clear
+                    </button>
+                  )}
                   <select
                     value={orderStatusFilter}
                     onChange={(e) => setOrderStatusFilter(e.target.value)}
@@ -1386,6 +1522,16 @@ export default function AdminDashboardPage() {
                   </select>
                 </div>
               </div>
+              {cameraScanOpen && (
+                <div style={{ background: '#1A1115', color: '#fff', padding: 16, borderRadius: 14, border: '2px solid var(--brand-gold)', display: 'grid', gap: 10, justifyItems: 'center' }}>
+                  <div style={{ fontSize: '0.86rem', fontWeight: 700, color: '#F5D487' }}>
+                    Point Camera at Physical NUVAYA Barcode Tag
+                  </div>
+                  <video ref={videoScanRef} playsInline muted style={{ width: '100%', maxWidth: 380, borderRadius: 10, background: '#000' }} />
+                  {cameraScanError && <div style={{ fontSize: '0.8rem', color: '#FFD2D2', textAlign: 'center' }}>{cameraScanError}</div>}
+                </div>
+              )}
+
               {filteredOrders.length === 0 ? (
                 <div style={{ background: '#fff', padding: 32, borderRadius: 14, border: '1px solid var(--border-sand)', color: 'var(--text-muted)' }}>
                   {orders.length === 0
@@ -1440,6 +1586,23 @@ export default function AdminDashboardPage() {
                             <span>
                               <strong>{it.productName}</strong>{it.fabric ? ` • ${it.fabric}` : ''} [{it.packName}] {it.selectedColor ? `(${it.selectedColor})` : ''} × <strong>{it.quantity}</strong>
                             </span>
+                            <button
+                              type="button"
+                              onClick={() => setVerifiedPackKeys((prev) => ({ ...prev, [`${o.id}-${idx}`]: !prev[`${o.id}-${idx}`] }))}
+                              style={{
+                                marginLeft: 'auto',
+                                padding: '3px 9px',
+                                borderRadius: 999,
+                                border: verifiedPackKeys[`${o.id}-${idx}`] ? '1px solid #1E6F50' : '1px solid var(--border-sand)',
+                                background: verifiedPackKeys[`${o.id}-${idx}`] ? '#E6F4EA' : '#fff',
+                                color: verifiedPackKeys[`${o.id}-${idx}`] ? '#1E6F50' : 'var(--text-muted)',
+                                fontSize: '0.72rem',
+                                fontWeight: 800,
+                                cursor: 'pointer'
+                              }}
+                            >
+                              {verifiedPackKeys[`${o.id}-${idx}`] ? '✓ VERIFIED' : 'Mark Packed'}
+                            </button>
                           </div>
                         );
                       })}

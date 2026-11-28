@@ -63,3 +63,38 @@ export function printFabricBarcodeTag({ barcode, sku, productName, fabric, color
   </div></body></html>`);
   win.document.close();
 }
+
+export function printBulkBarcodeTagSheet(items) {
+  if (!Array.isArray(items) || items.length === 0) return;
+  const win = window.open("", "_blank", "width=900,height=720");
+  if (!win) return;
+  const cards = items.map((it) => {
+    const svg = buildCode128Svg(it.barcode);
+    return `<div class="tag">
+      <div class="brand">NUVAYA</div>
+      <div class="title">${it.productName || "Hijab"}</div>
+      <div class="meta">Fabric: <strong>${it.fabric || "Standard"}</strong> • Color: <strong>${it.colorName || "Default"}</strong></div>
+      <div><span class="pill">SKU: ${it.sku || ""}</span>${it.price ? `<span class="pill">MRP ₹${it.price}</span>` : ""}</div>
+      <div style="margin-top:6px;">${svg}</div>
+    </div>`;
+  }).join("");
+  win.document.write(`<!doctype html><html><head><title>NUVAYA Barcode Labels (${items.length})</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; margin: 16px; background: #f8f5f0; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; background: #fff; padding: 10px 16px; border-radius: 10px; border: 1px solid #DFD3C3; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .tag { background: #fff; border: 1.2px dashed #3D1F2B; border-radius: 8px; padding: 10px 12px; text-align: center; page-break-inside: avoid; }
+    .brand { font-weight: 800; letter-spacing: 0.16em; font-size: 11px; color: #3D1F2B; }
+    .title { font-size: 11px; font-weight: 700; margin: 4px 0 2px; color: #1a1a1a; }
+    .meta { font-size: 10px; color: #444; margin-bottom: 4px; }
+    .pill { display: inline-block; background: #F4EFEA; border: 1px solid #DFD3C3; border-radius: 4px; padding: 1px 6px; font-family: monospace; font-size: 10px; font-weight: 700; margin: 2px; }
+    @media print { body { background: #fff; margin: 6mm; } .no-print { display: none; } }
+  </style></head><body>
+  <div class="toolbar no-print">
+    <strong>NUVAYA Printable Barcode Sticker Sheet (${items.length} labels)</strong>
+    <button onclick="window.print()" style="padding:8px 18px;background:#3D1F2B;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">Print All Labels</button>
+  </div>
+  <div class="grid">${cards}</div>
+  </body></html>`);
+  win.document.close();
+}
