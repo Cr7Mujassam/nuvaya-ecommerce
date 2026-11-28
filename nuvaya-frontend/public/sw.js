@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nuvaya-pwa-v2';
+const CACHE_NAME = 'nuvaya-pwa-v3';
 const APP_SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/nuvaya-logo.png'];
 
 self.addEventListener('install', (event) => {
