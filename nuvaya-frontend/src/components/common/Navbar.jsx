@@ -10,6 +10,7 @@ export default function Navbar() {
   const { wishlistCount } = useWishlist();
   const [search, setSearch] = useState('');
   const [mobileMenu, setMobileMenu] = useState(false);
+  const [expandedMobileCatId, setExpandedMobileCatId] = useState(null);
   const [openDropdownSlug, setOpenDropdownSlug] = useState(null);
   const [categories, setCategories] = useState([]);
   const navigate = useNavigate();
@@ -369,16 +370,53 @@ export default function Navbar() {
           <Link to="/shop" onClick={() => setMobileMenu(false)}>All Collections</Link>
           {mainCategories.map((mc) => {
             const kids = subCategoriesFor(mc.id);
+            const isExpanded = String(expandedMobileCatId) === String(mc.id);
             return (
               <React.Fragment key={mc.id}>
-                <Link to={`/shop?category=${encodeURIComponent(mc.slug)}`} onClick={() => setMobileMenu(false)}>
-                  {mc.name}
-                </Link>
-                {kids.map((sc) => (
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                  <Link
+                    to={`/shop?category=${encodeURIComponent(mc.slug)}`}
+                    onClick={() => { setMobileMenu(false); setExpandedMobileCatId(null); }}
+                    style={{ flex: 1 }}
+                  >
+                    {mc.name}
+                  </Link>
+                  {kids.length > 0 && (
+                    <button
+                      type="button"
+                      aria-label={`Toggle ${mc.name} subcategories`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setExpandedMobileCatId(isExpanded ? null : mc.id);
+                      }}
+                      style={{
+                        background: 'rgba(198, 161, 99, 0.14)',
+                        border: '1px solid rgba(198, 161, 99, 0.45)',
+                        borderRadius: 8,
+                        padding: '4px 9px',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: 'var(--brand-plum)',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      <ChevronDown
+                        size={15}
+                        style={{
+                          transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
+                          transition: 'transform 0.2s ease'
+                        }}
+                      />
+                    </button>
+                  )}
+                </div>
+                {isExpanded && kids.map((sc) => (
                   <Link
                     key={sc.id}
                     to={`/shop?category=${encodeURIComponent(mc.slug)}&subCategory=${encodeURIComponent(sc.slug)}`}
-                    onClick={() => setMobileMenu(false)}
+                    onClick={() => { setMobileMenu(false); setExpandedMobileCatId(null); }}
                     style={{ paddingLeft: 14, fontSize: '0.8rem', color: 'var(--brand-gold-dark)' }}
                   >
                     ↳ {sc.name}
