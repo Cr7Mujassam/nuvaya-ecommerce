@@ -21,11 +21,32 @@ export default function CartDrawer() {
         <div style={{ flex: 1, overflowY: 'auto', padding: '16px 0' }}>
           {items.length === 0 ? (
             <p style={{ color: 'var(--text-muted)', textAlign: 'center', marginTop: 60 }}>Your bag is currently empty.</p>
-          ) : items.map((item) => (
+          ) : items.map((item) => {
+            const openProduct = () => {
+              if (!item.productId) return;
+              setDrawerOpen(false);
+              navigate(`/product/${item.productId}`);
+            };
+            return (
             <div key={item.key} style={{ display: 'flex', gap: 12, paddingBottom: 14, marginBottom: 14, borderBottom: '1px solid var(--border-sand)' }}>
-              <img src={resolveAssetUrl(item.imageUrl)} alt={item.productName} style={{ width: 68, height: 84, objectFit: 'cover', borderRadius: 8, background: 'var(--bg-beige)' }} />
+              <img
+                src={resolveAssetUrl(item.imageUrl)}
+                alt={item.productName}
+                onClick={openProduct}
+                title={`View ${item.productName}`}
+                style={{ width: 68, height: 84, objectFit: 'cover', borderRadius: 8, background: 'var(--bg-beige)', cursor: 'pointer', flexShrink: 0 }}
+              />
               <div style={{ flex: 1 }}>
-                <div style={{ fontWeight: 600, fontSize: '0.94rem' }}>{item.productName}</div>
+                <div
+                  onClick={openProduct}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') openProduct(); }}
+                  title={`View ${item.productName}`}
+                  style={{ fontWeight: 600, fontSize: '0.94rem', cursor: 'pointer', color: 'var(--brand-plum)' }}
+                >
+                  {item.productName}
+                </div>
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                   {item.pack?.packName || 'Single'} {item.selectedColor ? `• ${item.selectedColor}` : ''}
                   {item.mixedColors?.length ? ` (${item.mixedColors.join(', ')})` : ''}
@@ -39,7 +60,8 @@ export default function CartDrawer() {
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
 
         {items.length > 0 && (
