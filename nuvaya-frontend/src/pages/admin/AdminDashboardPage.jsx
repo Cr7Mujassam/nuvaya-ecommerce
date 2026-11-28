@@ -68,18 +68,74 @@ export default function AdminDashboardPage() {
     } catch (_) {}
   };
 
+  const normalizeScanCode = (val) =>
+    String(val || '').replace(/[\r\n\t\s-]+/g, '').trim().toLowerCase();
+
+  const getOrderItemBarcodes = (it) => {
+    const codes = new Set();
+    const skuText = String(it.sku || `PRD-${it.productId || ''}`).trim();
+    if (skuText) codes.add(skuText);
+    if (it.barcode) codes.add(String(it.barcode).trim());
+    if (it.selectedColor && skuText) {
+      const slug = String(it.selectedColor).trim().toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '');
+      if (slug) codes.add(`${skuText}-${slug}`);
+    }
+    const prod = (products || []).find((pr) =>
+      (it.productId && String(pr.id) === String(it.productId)) ||
+      (it.sku && pr.sku && String(pr.sku).trim().toLowerCase() === String(it.sku).trim().toLowerCase())
+    );
+    if (prod) {
+      if (prod.sku) codes.add(String(prod.sku).trim());
+      const wantedColor = String(it.selectedColor || '').trim().toLowerCase();
+      (prod.colors || []).forEach((c) => {
+        if (!wantedColor || String(c.name || '').trim().toLowerCase() === wantedColor) {
+          if (c.barcode) codes.add(String(c.barcode).trim());
+          if (prod.sku && c.name) {
+            const cSlug = String(c.name).trim().toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '');
+            if (cSlug) codes.add(`${String(prod.sku).trim()}-${cSlug}`);
+          }
+        }
+      });
+    }
+    return Array.from(codes).filter(Boolean);
+  };
+
+  const findCatalogVariantByScan = (rawCode) => {
+    const qNorm = normalizeScanCode(rawCode);
+    if (!qNorm) return null;
+    for (const pr of (products || [])) {
+      const prSkuNorm = normalizeScanCode(pr.sku);
+      for (const c of (pr.colors || [])) {
+        const bcNorm = normalizeScanCode(c.barcode);
+        const autoNorm = normalizeScanCode(`${pr.sku || ''}-${c.name || ''}`);
+        if ((bcNorm && (bcNorm === qNorm || bcNorm.includes(qNorm) || qNorm.includes(bcNorm))) ||
+            (autoNorm && (autoNorm === qNorm || autoNorm.includes(qNorm) || qNorm.includes(autoNorm)))) {
+          return { product: pr, color: c };
+        }
+      }
+      if (prSkuNorm && (prSkuNorm === qNorm || prSkuNorm.includes(qNorm))) {
+        return { product: pr, color: pr.colors?.[0] || null };
+      }
+    }
+    return null;
+  };
+
   const handleBarcodeScanned = (rawCode) => {
-    const clean = String(rawCode || '').trim();
+    const clean = String(rawCode || '').replace(/[\r\n\t]+/g, '').trim();
     if (!clean) return;
     setOrderSearch(clean);
-    const qLower = clean.toLowerCase();
+    setOrderStatusFilter('ALL');
+    const qNorm = normalizeScanCode(clean);
     let matchedCount = 0;
     const nextVerified = { ...verifiedPackKeys };
     (orders || []).forEach((o) => {
       (o.items || []).forEach((it, idx) => {
-        const skuText = it.sku || `PRD-${it.productId}`;
-        const bcText = it.barcode || (it.selectedColor ? `${skuText}-${String(it.selectedColor).trim().toUpperCase().replace(/[^A-Z0-9]+/g, '-')}` : skuText);
-        if (String(bcText).toLowerCase() === qLower || String(skuText).toLowerCase() === qLower) {
+        const allCodes = getOrderItemBarcodes(it);
+        const hit = allCodes.some((code) => {
+          const cNorm = normalizeScanCode(code);
+          return cNorm && (cNorm === qNorm || cNorm.includes(qNorm) || qNorm.includes(cNorm));
+        });
+        if (hit) {
           nextVerified[`${o.id}-${idx}`] = true;
           matchedCount += 1;
         }
@@ -1461,13 +1517,19 @@ export default function AdminDashboardPage() {
             if (!q) return true;
             const refMatch = String(o.orderReference || '').toLowerCase().includes(q);
             const custMatch = String(o.customerName || '').toLowerCase().includes(q) || String(o.customerMobile || '').toLowerCase().includes(q);
-            const itemMatch = (o.items || []).some((it) =>
-              String(it.barcode || '').toLowerCase().includes(q) ||
-              String(it.sku || '').toLowerCase().includes(q) ||
-              String(it.fabric || '').toLowerCase().includes(q) ||
-              String(it.productName || '').toLowerCase().includes(q) ||
-              String(it.selectedColor || '').toLowerCase().includes(q)
-            );
+            const qNorm = normalizeScanCode(q);
+            const itemMatch = (o.items || []).some((it) => {
+              const codeHit = qNorm && getOrderItemBarcodes(it).some((c) => {
+                const cNorm = normalizeScanCode(c);
+                return cNorm && (cNorm.includes(qNorm) || qNorm.includes(cNorm));
+              });
+              return codeHit ||
+                String(it.barcode || '').toLowerCase().includes(q) ||
+                String(it.sku || '').toLowerCase().includes(q) ||
+                String(it.fabric || '').toLowerCase().includes(q) ||
+                String(it.productName || '').toLowerCase().includes(q) ||
+                String(it.selectedColor || '').toLowerCase().includes(q);
+            });
             return refMatch || custMatch || itemMatch;
           });
 
@@ -1532,11 +1594,36 @@ export default function AdminDashboardPage() {
                 </div>
               )}
 
+              {q && (() => {
+                const scannedCatalog = findCatalogVariantByScan(orderSearch);
+                if (!scannedCatalog) return null;
+                const { product: sp, color: sc } = scannedCatalog;
+                const spImg = getOrderItemImage({ productId: sp.id, sku: sp.sku, selectedColor: sc?.name });
+                return (
+                  <div style={{ background: '#EEF6F2', padding: '12px 16px', borderRadius: 12, border: '1.5px solid #1E6F50', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                      {spImg && <img src={spImg} alt={sp.name} style={{ width: 52, height: 52, objectFit: 'cover', borderRadius: 8, border: '1px solid #B7DEC9' }} />}
+                      <div>
+                        <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#1E6F50', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                          Scanned Catalog Match ({filteredOrders.length} {filteredOrders.length === 1 ? 'Order' : 'Orders'} Found)
+                        </div>
+                        <div style={{ fontWeight: 700, color: 'var(--brand-plum)', fontSize: '0.96rem' }}>
+                          {sp.name} {sc?.name ? `— Color: ${sc.name}` : ''} {sp.fabric ? `• Fabric: ${sp.fabric}` : ''}
+                        </div>
+                        <div style={{ fontFamily: 'monospace', fontSize: '0.78rem', color: '#333' }}>
+                          SKU: {sp.sku} {sc?.barcode ? `| Barcode: ${sc.barcode}` : ''}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
+
               {filteredOrders.length === 0 ? (
                 <div style={{ background: '#fff', padding: 32, borderRadius: 14, border: '1px solid var(--border-sand)', color: 'var(--text-muted)' }}>
                   {orders.length === 0
                     ? 'No orders yet. Once customers submit checkout to WhatsApp, their order reference and items appear here.'
-                    : `No orders match "${orderSearch}".`}
+                    : `No orders currently contain "${orderSearch}".`}
                 </div>
               ) : filteredOrders.map((o) => (
                 <div key={o.id} style={{ background: '#fff', padding: 20, borderRadius: 14, border: '1px solid var(--border-sand)', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 14 }}>
@@ -1551,9 +1638,15 @@ export default function AdminDashboardPage() {
                     <div style={{ fontSize: '0.86rem', marginTop: 10, color: 'var(--brand-plum)', display: 'grid', gap: 5 }}>
                       {(o.items || []).map((it, idx) => {
                         const skuText = it.sku || `PRD-${it.productId}`;
-                        const barcodeText = it.barcode || (it.selectedColor ? `${skuText}-${String(it.selectedColor).trim().toUpperCase().replace(/[^A-Z0-9]+/g, '-')}` : skuText);
+                        const allItemCodes = getOrderItemBarcodes(it);
+                        const barcodeText = allItemCodes.find((c) => c !== skuText) || it.barcode || skuText;
                         const itemImg = getOrderItemImage(it);
+                        const qNorm = normalizeScanCode(q);
                         const isMatch = q && (
+                          (qNorm && allItemCodes.some((c) => {
+                            const cNorm = normalizeScanCode(c);
+                            return cNorm && (cNorm.includes(qNorm) || qNorm.includes(cNorm));
+                          })) ||
                           String(barcodeText).toLowerCase().includes(q) ||
                           String(it.sku || '').toLowerCase().includes(q) ||
                           String(it.fabric || '').toLowerCase().includes(q) ||
