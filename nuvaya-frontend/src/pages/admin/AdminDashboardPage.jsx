@@ -71,31 +71,44 @@ export default function AdminDashboardPage() {
   const normalizeScanCode = (val) =>
     String(val || '').replace(/[\r\n\t\s-]+/g, '').trim().toLowerCase();
 
+  const barcodeCatalogIndex = React.useMemo(() => {
+    const map = new Map();
+    const byProdColor = new Map();
+    for (const pr of (products || [])) {
+      const prSku = String(pr.sku || '').trim();
+      const prSkuNorm = normalizeScanCode(prSku);
+      if (prSkuNorm && !map.has(prSkuNorm)) {
+        map.set(prSkuNorm, { product: pr, color: pr.colors?.[0] || null });
+      }
+      for (const c of (pr.colors || [])) {
+        const cName = String(c.name || '').trim();
+        const cSlug = cName.toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '');
+        const autoBc = prSku && cSlug ? `${prSku}-${cSlug}` : '';
+        const rawBc = String(c.barcode || '').trim();
+        const codes = [rawBc, autoBc, prSku].filter(Boolean);
+        byProdColor.set(`${pr.id}::${cName.toLowerCase()}`, codes);
+        for (const code of codes) {
+          const norm = normalizeScanCode(code);
+          if (norm) map.set(norm, { product: pr, color: c });
+        }
+      }
+    }
+    return { map, byProdColor };
+  }, [products]);
+
   const getOrderItemBarcodes = (it) => {
     const codes = new Set();
     const skuText = String(it.sku || `PRD-${it.productId || ''}`).trim();
     if (skuText) codes.add(skuText);
     if (it.barcode) codes.add(String(it.barcode).trim());
-    if (it.selectedColor && skuText) {
-      const slug = String(it.selectedColor).trim().toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const wantedColor = String(it.selectedColor || '').trim();
+    if (wantedColor && skuText) {
+      const slug = wantedColor.toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '');
       if (slug) codes.add(`${skuText}-${slug}`);
     }
-    const prod = (products || []).find((pr) =>
-      (it.productId && String(pr.id) === String(it.productId)) ||
-      (it.sku && pr.sku && String(pr.sku).trim().toLowerCase() === String(it.sku).trim().toLowerCase())
-    );
-    if (prod) {
-      if (prod.sku) codes.add(String(prod.sku).trim());
-      const wantedColor = String(it.selectedColor || '').trim().toLowerCase();
-      (prod.colors || []).forEach((c) => {
-        if (!wantedColor || String(c.name || '').trim().toLowerCase() === wantedColor) {
-          if (c.barcode) codes.add(String(c.barcode).trim());
-          if (prod.sku && c.name) {
-            const cSlug = String(c.name).trim().toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '');
-            if (cSlug) codes.add(`${String(prod.sku).trim()}-${cSlug}`);
-          }
-        }
-      });
+    const indexed = barcodeCatalogIndex.byProdColor.get(`${it.productId}::${wantedColor.toLowerCase()}`);
+    if (indexed) {
+      indexed.forEach((c) => codes.add(c));
     }
     return Array.from(codes).filter(Boolean);
   };
@@ -103,19 +116,10 @@ export default function AdminDashboardPage() {
   const findCatalogVariantByScan = (rawCode) => {
     const qNorm = normalizeScanCode(rawCode);
     if (!qNorm) return null;
-    for (const pr of (products || [])) {
-      const prSkuNorm = normalizeScanCode(pr.sku);
-      for (const c of (pr.colors || [])) {
-        const bcNorm = normalizeScanCode(c.barcode);
-        const autoNorm = normalizeScanCode(`${pr.sku || ''}-${c.name || ''}`);
-        if ((bcNorm && (bcNorm === qNorm || bcNorm.includes(qNorm) || qNorm.includes(bcNorm))) ||
-            (autoNorm && (autoNorm === qNorm || autoNorm.includes(qNorm) || qNorm.includes(autoNorm)))) {
-          return { product: pr, color: c };
-        }
-      }
-      if (prSkuNorm && (prSkuNorm === qNorm || prSkuNorm.includes(qNorm))) {
-        return { product: pr, color: pr.colors?.[0] || null };
-      }
+    const exact = barcodeCatalogIndex.map.get(qNorm);
+    if (exact) return exact;
+    for (const [k, val] of barcodeCatalogIndex.map.entries()) {
+      if (k.includes(qNorm) || qNorm.includes(k)) return val;
     }
     return null;
   };
@@ -130,8 +134,7 @@ export default function AdminDashboardPage() {
     const nextVerified = { ...verifiedPackKeys };
     (orders || []).forEach((o) => {
       (o.items || []).forEach((it, idx) => {
-        const allCodes = getOrderItemBarcodes(it);
-        const hit = allCodes.some((code) => {
+        const hit = getOrderItemBarcodes(it).some((code) => {
           const cNorm = normalizeScanCode(code);
           return cNorm && (cNorm === qNorm || cNorm.includes(qNorm) || qNorm.includes(cNorm));
         });
@@ -150,38 +153,94 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     if (!cameraScanOpen) return undefined;
     let stream = null;
-    let timer = null;
+    let rafId = null;
     let cancelled = false;
+    let detecting = false;
 
     const startCamera = async () => {
       setCameraScanError('');
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          }
+        });
         if (cancelled) {
           stream.getTracks().forEach((t) => t.stop());
           return;
         }
-        if (videoScanRef.current) {
-          videoScanRef.current.srcObject = stream;
-          await videoScanRef.current.play();
+        const track = stream.getVideoTracks()[0];
+        if (track && track.getCapabilities) {
+          try {
+            const caps = track.getCapabilities();
+            const advanced = [];
+            if (Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous')) {
+              advanced.push({ focusMode: 'continuous' });
+            }
+            if (caps.zoom && typeof caps.zoom.max === 'number' && caps.zoom.max >= 1.5) {
+              advanced.push({ zoom: Math.min(2, caps.zoom.max) });
+            }
+            if (advanced.length > 0) {
+              await track.applyConstraints({ advanced });
+            }
+          } catch (_) {}
         }
+
+        const videoEl = videoScanRef.current;
+        if (videoEl) {
+          videoEl.srcObject = stream;
+          await videoEl.play();
+        }
+
         if ('BarcodeDetector' in window) {
           const detector = new window.BarcodeDetector({
             formats: ['code_128', 'code_39', 'ean_13', 'ean_8', 'qr_code', 'upc_a', 'upc_e']
           });
-          timer = setInterval(async () => {
-            if (!videoScanRef.current || videoScanRef.current.readyState < 2) return;
-            try {
-              const codes = await detector.detect(videoScanRef.current);
-              if (codes && codes.length > 0 && codes[0].rawValue) {
-                const detected = codes[0].rawValue.trim();
-                handleBarcodeScanned(detected);
-                setCameraScanOpen(false);
+          const cropCanvas = document.createElement('canvas');
+          const cropCtx = cropCanvas.getContext('2d', { willReadFrequently: false });
+
+          const scanFrame = async () => {
+            if (cancelled) return;
+            if (!detecting && videoEl && videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
+              detecting = true;
+              try {
+                // Crop center horizontal strip (85% width x 42% height) for instant lock-on
+                const vw = videoEl.videoWidth;
+                const vh = videoEl.videoHeight;
+                const cw = Math.floor(vw * 0.85);
+                const ch = Math.floor(vh * 0.42);
+                const cx = Math.floor((vw - cw) * 0.5);
+                const cy = Math.floor((vh - ch) * 0.5);
+                if (cropCanvas.width !== cw || cropCanvas.height !== ch) {
+                  cropCanvas.width = cw;
+                  cropCanvas.height = ch;
+                }
+                cropCtx.drawImage(videoEl, cx, cy, cw, ch, 0, 0, cw, ch);
+
+                let codes = await detector.detect(cropCanvas);
+                if (!codes || codes.length === 0) {
+                  codes = await detector.detect(videoEl);
+                }
+                if (codes && codes.length > 0 && codes[0].rawValue) {
+                  const detected = codes[0].rawValue.trim();
+                  if (detected) {
+                    handleBarcodeScanned(detected);
+                    setCameraScanOpen(false);
+                    return;
+                  }
+                }
+              } catch (_) {} finally {
+                detecting = false;
               }
-            } catch (_) {}
-          }, 450);
+            }
+            rafId = requestAnimationFrame(scanFrame);
+          };
+          rafId = requestAnimationFrame(scanFrame);
         } else {
-          setCameraScanError('Live camera auto-detect is supported on Chrome/Android. On Safari, use a USB/Bluetooth barcode scanner or type the barcode below.');
+          setCameraScanError('Live camera auto-detect is supported on Chrome/Android. On Safari, use a USB/Bluetooth scanner or type the barcode.');
         }
       } catch (err) {
         setCameraScanError('Camera access denied or unavailable. Please allow camera permission or use the barcode input box.');
@@ -191,7 +250,7 @@ export default function AdminDashboardPage() {
     startCamera();
     return () => {
       cancelled = true;
-      if (timer) clearInterval(timer);
+      if (rafId) cancelAnimationFrame(rafId);
       if (stream) stream.getTracks().forEach((t) => t.stop());
     };
   }, [cameraScanOpen]);
@@ -1547,7 +1606,13 @@ export default function AdminDashboardPage() {
                     ref={orderSearchInputRef}
                     type="text"
                     value={orderSearch}
-                    onChange={(e) => setOrderSearch(e.target.value)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setOrderSearch(val);
+                      if (val.trim().length >= 6 && findCatalogVariantByScan(val)) {
+                        handleBarcodeScanned(val);
+                      }
+                    }}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
                         e.preventDefault();
@@ -1589,7 +1654,25 @@ export default function AdminDashboardPage() {
                   <div style={{ fontSize: '0.86rem', fontWeight: 700, color: '#F5D487' }}>
                     Point Camera at Physical NUVAYA Barcode Tag
                   </div>
-                  <video ref={videoScanRef} playsInline muted style={{ width: '100%', maxWidth: 380, borderRadius: 10, background: '#000' }} />
+                  <div style={{ position: 'relative', width: '100%', maxWidth: 420, borderRadius: 10, overflow: 'hidden', background: '#000' }}>
+                    <video ref={videoScanRef} playsInline muted style={{ width: '100%', display: 'block' }} />
+                    <div style={{
+                      position: 'absolute',
+                      left: '7.5%',
+                      top: '29%',
+                      width: '85%',
+                      height: '42%',
+                      border: '2px solid #4ADE80',
+                      borderRadius: 8,
+                      boxShadow: '0 0 0 9999px rgba(0, 0, 0, 0.42)',
+                      pointerEvents: 'none',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}>
+                      <div style={{ width: '92%', height: 2, background: 'rgba(248, 113, 113, 0.85)' }} />
+                    </div>
+                  </div>
                   {cameraScanError && <div style={{ fontSize: '0.8rem', color: '#FFD2D2', textAlign: 'center' }}>{cameraScanError}</div>}
                 </div>
               )}
