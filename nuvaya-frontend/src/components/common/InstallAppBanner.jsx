@@ -1,5 +1,31 @@
 import React, { useEffect, useState } from 'react';
 import { Download, X, Share } from 'lucide-react';
+import axiosClient from '../../api/axiosClient';
+
+function detectPlatform() {
+  const ua = (window.navigator.userAgent || '').toLowerCase();
+  if (/iphone|ipad|ipod/.test(ua)) return 'ios';
+  if (/android/.test(ua)) return 'android';
+  return 'desktop';
+}
+
+function recordAppInstallOnce(sourceHint) {
+  try {
+    if (localStorage.getItem('nuvaya_app_installed_logged') === '1') return;
+    localStorage.setItem('nuvaya_app_installed_logged', '1');
+    let vid = localStorage.getItem('nuvaya_vid');
+    if (!vid) {
+      vid = `v_${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`;
+      localStorage.setItem('nuvaya_vid', vid);
+    }
+    const platform = detectPlatform();
+    axiosClient.post('/store/track', {
+      path: `/__app_install__/${platform}`,
+      visitorId: vid,
+      referrer: sourceHint || 'pwa_install'
+    }).catch(() => {});
+  } catch {}
+}
 
 export default function InstallAppBanner() {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
@@ -12,13 +38,24 @@ export default function InstallAppBanner() {
     const isStandalone =
       window.matchMedia('(display-mode: standalone)').matches ||
       window.navigator.standalone === true;
-    if (isStandalone) return;
+
+    if (isStandalone) {
+      recordAppInstallOnce('standalone_launch');
+      return undefined;
+    }
 
     const onBeforeInstall = (e) => {
       e.preventDefault();
       setDeferredPrompt(e);
     };
+    const onAppInstalled = () => {
+      recordAppInstallOnce('browser_appinstalled');
+      setDeferredPrompt(null);
+      setDismissed(true);
+    };
+
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onAppInstalled);
 
     const ua = window.navigator.userAgent || '';
     const isIos = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
@@ -27,7 +64,10 @@ export default function InstallAppBanner() {
       setShowIosGuide(true);
     }
 
-    return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onAppInstalled);
+    };
   }, []);
 
   if (dismissed || (!deferredPrompt && !showIosGuide)) return null;
@@ -40,7 +80,12 @@ export default function InstallAppBanner() {
   const handleInstall = async () => {
     if (!deferredPrompt) return;
     deferredPrompt.prompt();
-    try { await deferredPrompt.userChoice; } catch {}
+    try {
+      const choice = await deferredPrompt.userChoice;
+      if (choice && choice.outcome === 'accepted') {
+        recordAppInstallOnce('banner_prompt_accepted');
+      }
+    } catch {}
     setDeferredPrompt(null);
     setDismissed(true);
   };
@@ -67,7 +112,7 @@ export default function InstallAppBanner() {
       <img
         src="/icon-192.png"
         alt="NuVaya App"
-        style={{ width: 42, height: 42, borderRadius: 10, border: '1px solid rgba(198,161,99,0.5)', flexShrink: 0, background: '#FBF8F3' }}
+        style={{ width: 42, height: 42, borderRadius: 10, border: '1px solid rgba(198,161,99,0.5)', flexShrink: 0, background: '#FFFFFF' }}
       />
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#F5D487' }}>Install NuVaya App</div>

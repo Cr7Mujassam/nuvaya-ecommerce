@@ -35,7 +35,7 @@ const emptyProductForm = {
 
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState(null);
-  const [analytics, setAnalytics] = useState({ todayRequests: 0, uniqueVisitorsToday: 0, last7DaysRequests: 0, totalRequests: 0, topPages: [], recentRequests: [] });
+  const [analytics, setAnalytics] = useState({ todayRequests: 0, uniqueVisitorsToday: 0, last7DaysRequests: 0, totalRequests: 0, appInstallsTotal: 0, appInstallsToday: 0, androidInstalls: 0, iosInstalls: 0, topPages: [], recentRequests: [] });
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [newCatForm, setNewCatForm] = useState({ name: '', parentCategoryId: '', description: '' });
@@ -832,6 +832,7 @@ export default function AdminDashboardPage() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 18, marginBottom: 32 }}>
               {[
                 { label: 'Website Requests (Today)', value: analytics.todayRequests ?? 0, sub: `${analytics.uniqueVisitorsToday ?? 0} Unique visitors • ${analytics.totalRequests ?? 0} total`, icon: ExternalLink, accent: '#1B4965' },
+                { label: 'App Downloads', value: analytics.appInstallsTotal ?? 0, sub: `+${analytics.appInstallsToday ?? 0} today • Android: ${analytics.androidInstalls ?? 0} • iOS: ${analytics.iosInstalls ?? 0}`, icon: Package, accent: '#5A2A40' },
                 { label: 'Catalog Products', value: stats.totalProducts, sub: `${stats.activeProducts} Active on store`, icon: Package, accent: '#2C141F' },
                 { label: 'WhatsApp Orders', value: stats.totalOrders, sub: `${stats.pendingOrders} Awaiting confirmation`, icon: ShoppingBag, accent: '#9E7B43' },
                 { label: 'Gross Order Value', value: `₹${totalRevenue.toLocaleString('en-IN')}`, sub: 'Excluding cancelled orders', icon: Sparkles, accent: '#1E6F50' },

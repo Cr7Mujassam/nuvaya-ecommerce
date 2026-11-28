@@ -74,11 +74,20 @@ public class AnalyticsController {
             recent.add(item);
         }
 
+        long appInstallsTotal = siteVisitRepository.countByPathStartingWith("/__app_install__");
+        long appInstallsToday = siteVisitRepository.countByPathStartingWithAndVisitedAtAfter("/__app_install__", startOfToday);
+        long androidInstalls = siteVisitRepository.countByPath("/__app_install__/android");
+        long iosInstalls = siteVisitRepository.countByPath("/__app_install__/ios");
+
         var payload = new LinkedHashMap<>();
         payload.put("todayRequests", todayRequests);
         payload.put("uniqueVisitorsToday", uniqueVisitorsToday);
         payload.put("last7DaysRequests", last7DaysRequests);
         payload.put("totalRequests", totalRequests);
+        payload.put("appInstallsTotal", appInstallsTotal);
+        payload.put("appInstallsToday", appInstallsToday);
+        payload.put("androidInstalls", androidInstalls);
+        payload.put("iosInstalls", iosInstalls);
         payload.put("topPages", topPages);
         payload.put("recentRequests", recent);
         return ResponseEntity.ok(payload);

@@ -18,4 +18,10 @@ public interface SiteVisitRepository extends JpaRepository<SiteVisit, Long> {
     List<Object[]> findTopPathsSince(@Param("after") LocalDateTime after);
 
     List<SiteVisit> findTop15ByOrderByVisitedAtDesc();
+
+    long countByPathStartingWith(String prefix);
+
+    long countByPathStartingWithAndVisitedAtAfter(String prefix, java.time.LocalDateTime since);
+
+    long countByPath(String path);
 }
