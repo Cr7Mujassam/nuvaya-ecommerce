@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { downloadOrderBillPdf } from '../../utils/orderBillPdf';
 import {
   Plus, Trash2, Upload, Package, ShoppingBag, Settings,
   LayoutDashboard, Layers, LogOut, Sparkles, AlertTriangle, CheckCircle2, ExternalLink, Pencil, X, Star, BadgeCheck, MessageSquareReply, Wallet
@@ -1265,6 +1266,22 @@ export default function AdminDashboardPage() {
                     }}
                   >
                     Delete Order
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => downloadOrderBillPdf(o)}
+                    style={{
+                      padding: "7px 10px",
+                      borderRadius: 8,
+                      border: "1px solid var(--brand-plum)",
+                      background: "var(--brand-plum)",
+                      color: "#fff",
+                      fontSize: "0.78rem",
+                      fontWeight: 700,
+                      cursor: "pointer"
+                    }}
+                  >
+                    Download PDF Bill
                   </button>
                   <div style={{ background: 'var(--bg-cream)', padding: 10, borderRadius: 10, border: '1px solid var(--border-sand)', display: 'grid', gap: 6, textAlign: 'left' }}>
                     <span style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--brand-gold-dark)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
