@@ -798,6 +798,7 @@ export default function AdminDashboardPage() {
             { id: 'orders', label: `WhatsApp Orders (${orders.length})`, icon: ShoppingBag },
             { id: 'reviews', label: `Reviews (${reviews.length})`, icon: Star },
             { id: 'expenses', label: `Invest & Expenses (${ledgerEntries.length})`, icon: Wallet },
+            { id: 'studio', label: 'Hijab Studio', icon: Sparkles },
             { id: 'settings', label: 'Store, Social & Contact', icon: Settings },
           ].map(({ id, label, icon: Icon }) => {
             const active = tab === id;
@@ -2456,6 +2457,7 @@ export default function AdminDashboardPage() {
             {testEmailResult&&(<div style={{marginTop:10,padding:12,borderRadius:10,fontSize:"0.84rem",background:testEmailResult.sent?"#E6F4EA":"#FDECEA",color:testEmailResult.sent?"#1E6F50":"#842029",border:`1px solid ${testEmailResult.sent?"#B7DFC1":"#F5C2C7"}`}}>{testEmailResult.sent?`Success! Sent from ${testEmailResult.from} to ${testEmailResult.to}`:`SMTP Error (${testEmailResult.host||"SMTP"}:${testEmailResult.port||"587"}): ${testEmailResult.error}`}</div>)}
           </form>
         )}
+        {tab === 'studio' && <HijabStudioTab products={products} />}
       </div>
     </div>
   );
