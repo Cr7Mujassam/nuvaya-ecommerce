@@ -26,36 +26,36 @@ const HIJAB_COLORS = [
 ];
 
 const TOP_30_FABRICS = [
-  { id: 'original', name: 'Original Fabric', category: 'All', desc: 'Keep original weave & texture', prompt: 'keep the exact original fabric weave and texture' },
-  { id: 'shimmer-jersey', name: 'Shimmer Jersey', category: 'Jersey', desc: 'Soft stretch with luminous metallic sheen', prompt: 'luminous shimmer jersey fabric with a soft knit stretch, fine metallic micro-shimmer highlights along the folds, and fluid drape' },
-  { id: 'premium-modal-jersey', name: 'Modal Jersey', category: 'Jersey', desc: 'Ultra-soft matte breathable knit', prompt: 'ultra-soft breathable modal jersey knit fabric with a smooth matte finish and heavy fluid drape' },
-  { id: 'ribbed-jersey', name: 'Ribbed Jersey', category: 'Jersey', desc: 'Fine vertical ribbed stretch knit', prompt: 'fine vertical ribbed jersey knit fabric with subtle tactile rib lines and soft cozy drape' },
-  { id: 'bamboo-jersey', name: 'Bamboo Jersey', category: 'Jersey', desc: 'Silky-soft eco knit with gentle luster', prompt: 'silky-soft bamboo jersey fabric with a subtle natural sheen and buttery smooth folds' },
-  { id: 'medina-silk', name: 'Medina Silk', category: 'Silk & Satin', desc: 'Opaque matte-satin luxury crepe', prompt: 'authentic Medina silk fabric with a rich opaque matte-satin finish, buttery drape, and soft diffused sheen' },
-  { id: 'mulberry-silk', name: 'Pure Mulberry Silk', category: 'Silk & Satin', desc: 'Lustrous smooth natural silk', prompt: 'pure Mulberry silk fabric with natural liquid-silk sheen, crisp light reflections on folds, and smooth weave' },
-  { id: 'charmeuse-satin', name: 'Charmeuse Satin', category: 'Silk & Satin', desc: 'Glossy liquid-drape satin weave', prompt: 'luxurious charmeuse satin silk fabric with glossy liquid-like highlights and soft matte underside' },
-  { id: 'habotai-silk', name: 'Habotai Silk', category: 'Silk & Satin', desc: 'Lightweight crisp plain-weave silk', prompt: 'lightweight Habotai silk fabric with a gentle luminous glow and airy, refined folds' },
-  { id: 'raw-dupioni-silk', name: 'Dupioni Raw Silk', category: 'Silk & Satin', desc: 'Textured slubbed silk with subtle sheen', prompt: 'textured Dupioni raw silk fabric featuring fine organic slub threads and a rich architectural sheen' },
-  { id: 'chiffon-classic', name: 'Premium Chiffon', category: 'Chiffon & Georgette', desc: 'Airy lightweight crepe chiffon', prompt: 'fine lightweight premium chiffon fabric with a delicate matte crepe grain and airy layered drape' },
-  { id: 'bubble-chiffon', name: 'Bubble Chiffon', category: 'Chiffon & Georgette', desc: 'Pebbled textured non-slip chiffon', prompt: 'textured bubble chiffon fabric with a distinctive fine pebbled surface and soft matte finish' },
-  { id: 'silk-chiffon', name: 'Silk Chiffon', category: 'Chiffon & Georgette', desc: 'Sheer-edged soft lustrous chiffon', prompt: 'delicate silk chiffon fabric with a whisper-soft sheen and graceful flowing layers' },
-  { id: 'pearl-chiffon', name: 'Pearl Chiffon', category: 'Chiffon & Georgette', desc: 'Subtle pearlescent shimmer chiffon', prompt: 'pearl chiffon fabric with an elegant pearlescent micro-luster and smooth crepe texture' },
-  { id: 'georgette-crepe', name: 'Crepe Georgette', category: 'Chiffon & Georgette', desc: 'Springy grainy-matte georgette', prompt: 'classic crepe georgette fabric with a springy twisted-yarn matte texture and structured fluid folds' },
-  { id: 'heavy-georgette', name: 'Heavy Georgette', category: 'Chiffon & Georgette', desc: 'Opaque rich-drape georgette', prompt: 'opaque heavy georgette fabric with deep velvety shadow folds and fine matte crepe grain' },
-  { id: 'crinkle-cotton', name: 'Crinkle Cotton', category: 'Cotton & Linen', desc: 'Breezy crinkled natural cotton', prompt: 'breathable crinkle cotton fabric with natural organic crinkle pleats and soft matte cotton fibers' },
-  { id: 'turkish-cotton', name: 'Turkish Cotton', category: 'Cotton & Linen', desc: 'Crisp structured breathable cotton', prompt: 'premium Turkish cotton hijab fabric with a neat fine-spun matte weave and clean structured folds' },
-  { id: 'voile-cotton', name: 'Swiss Cotton Voile', category: 'Cotton & Linen', desc: 'Featherlight soft combed cotton', prompt: 'featherlight combed cotton voile fabric with a soft airy matte finish and delicate weave' },
-  { id: 'pure-linen', name: 'Belgian Linen', category: 'Cotton & Linen', desc: 'Organic slubbed flax linen weave', prompt: 'natural Belgian linen fabric with authentic visible flax slub weave and earthy matte texture' },
-  { id: 'cotton-viscose', name: 'Cotton Viscose', category: 'Cotton & Linen', desc: 'Soft breathable everyday drape', prompt: 'soft cotton-viscose blend fabric with a smooth breathable matte texture and relaxed drape' },
-  { id: 'plisse-pleated', name: 'Plissé Pleated', category: 'Textured & Festive', desc: 'Accordion micro-pleated satin-crepe', prompt: 'plissé accordion micro-pleated hijab fabric with crisp parallel vertical pleats and soft satin sheen' },
-  { id: 'crush-shimmer', name: 'Crush Shimmer', category: 'Textured & Festive', desc: 'Crushed metallic-thread festive weave', prompt: 'festive crush shimmer fabric with textured crinkled folds and subtle woven metallic thread sparkle' },
-  { id: 'organza-silk', name: 'Silk Organza', category: 'Textured & Festive', desc: 'Crisp structured translucent-sheen organza', prompt: 'crisp silk organza fabric with sculptural volume, luminous sheen, and fine sheer-edge structure' },
-  { id: 'tissue-silk', name: 'Tissue Silk', category: 'Textured & Festive', desc: 'Gossamer metallic-luster festive silk', prompt: 'gossamer tissue silk fabric woven with fine metallic luster and crisp festive folds' },
-  { id: 'jacquard-brocade', name: 'Self-Jacquard', category: 'Textured & Festive', desc: 'Tonal woven floral/geometric pattern', prompt: 'tonal self-jacquard woven hijab fabric featuring subtle raised same-color botanical jacquard patterns' },
-  { id: 'chanderi-silk', name: 'Chanderi Silk-Cotton', category: 'Textured & Festive', desc: 'Traditional fine glossy silk-cotton', prompt: 'handloom Chanderi silk-cotton fabric with a delicate translucent luster and refined crisp drape' },
-  { id: 'pashmina-cashmere', name: 'Fine Pashmina', category: 'Winter & Luxe', desc: 'Brushed cashmere-soft warm weave', prompt: 'luxurious fine Pashmina cashmere-wool blend fabric with a soft brushed matte nap and cozy drape' },
-  { id: 'modal-pashmina', name: 'Modal Pashmina', category: 'Winter & Luxe', desc: 'Lightweight silky-warm twill weave', prompt: 'smooth twill-weave modal pashmina fabric with a gentle satin-matte sheen and supple warmth' },
-  { id: 'silk-velvet', name: 'Micro Silk Velvet', category: 'Winter & Luxe', desc: 'Plush light-absorbing luxury velvet', prompt: 'plush micro silk velvet fabric with rich light-catching pile highlights and deep sumptuous shadows' },
+  { id: 'original', name: 'Original Fabric', category: 'All', desc: 'Keep original weave & texture', prompt: 'keep the exact original fabric weave and texture', sheen: 0.0, grain: 0.0 },
+  { id: 'shimmer-jersey', name: 'Shimmer Jersey', category: 'Jersey', desc: 'Soft stretch with luminous metallic sheen', prompt: 'luminous shimmer jersey fabric with a soft knit stretch, fine metallic micro-shimmer highlights along the folds, and fluid drape', sheen: 0.28, grain: 0.08 },
+  { id: 'premium-modal-jersey', name: 'Modal Jersey', category: 'Jersey', desc: 'Ultra-soft matte breathable knit', prompt: 'ultra-soft breathable modal jersey knit fabric with a smooth matte finish and heavy fluid drape', sheen: 0.04, grain: 0.04 },
+  { id: 'ribbed-jersey', name: 'Ribbed Jersey', category: 'Jersey', desc: 'Fine vertical ribbed stretch knit', prompt: 'fine vertical ribbed jersey knit fabric with subtle tactile rib lines and soft cozy drape', sheen: 0.06, grain: 0.14 },
+  { id: 'bamboo-jersey', name: 'Bamboo Jersey', category: 'Jersey', desc: 'Silky-soft eco knit with gentle luster', prompt: 'silky-soft bamboo jersey fabric with a subtle natural sheen and buttery smooth folds', sheen: 0.14, grain: 0.04 },
+  { id: 'medina-silk', name: 'Medina Silk', category: 'Silk & Satin', desc: 'Opaque matte-satin luxury crepe', prompt: 'authentic Medina silk fabric with a rich opaque matte-satin finish, buttery drape, and soft diffused sheen', sheen: 0.22, grain: 0.03 },
+  { id: 'mulberry-silk', name: 'Pure Mulberry Silk', category: 'Silk & Satin', desc: 'Lustrous smooth natural silk', prompt: 'pure Mulberry silk fabric with natural liquid-silk sheen, crisp light reflections on folds, and smooth weave', sheen: 0.34, grain: 0.02 },
+  { id: 'charmeuse-satin', name: 'Charmeuse Satin', category: 'Silk & Satin', desc: 'Glossy liquid-drape satin weave', prompt: 'luxurious charmeuse satin silk fabric with glossy liquid-like highlights and soft matte underside', sheen: 0.42, grain: 0.02 },
+  { id: 'habotai-silk', name: 'Habotai Silk', category: 'Silk & Satin', desc: 'Lightweight crisp plain-weave silk', prompt: 'lightweight Habotai silk fabric with a gentle luminous glow and airy, refined folds', sheen: 0.24, grain: 0.03 },
+  { id: 'raw-dupioni-silk', name: 'Dupioni Raw Silk', category: 'Silk & Satin', desc: 'Textured slubbed silk with subtle sheen', prompt: 'textured Dupioni raw silk fabric featuring fine organic slub threads and a rich architectural sheen', sheen: 0.26, grain: 0.15 },
+  { id: 'chiffon-classic', name: 'Premium Chiffon', category: 'Chiffon & Georgette', desc: 'Airy lightweight crepe chiffon', prompt: 'fine lightweight premium chiffon fabric with a delicate matte crepe grain and airy layered drape', sheen: 0.05, grain: 0.10 },
+  { id: 'bubble-chiffon', name: 'Bubble Chiffon', category: 'Chiffon & Georgette', desc: 'Pebbled textured non-slip chiffon', prompt: 'textured bubble chiffon fabric with a distinctive fine pebbled surface and soft matte finish', sheen: 0.06, grain: 0.18 },
+  { id: 'silk-chiffon', name: 'Silk Chiffon', category: 'Chiffon & Georgette', desc: 'Sheer-edged soft lustrous chiffon', prompt: 'delicate silk chiffon fabric with a whisper-soft sheen and graceful flowing layers', sheen: 0.16, grain: 0.07 },
+  { id: 'pearl-chiffon', name: 'Pearl Chiffon', category: 'Chiffon & Georgette', desc: 'Subtle pearlescent shimmer chiffon', prompt: 'pearl chiffon fabric with an elegant pearlescent micro-luster and smooth crepe texture', sheen: 0.25, grain: 0.08 },
+  { id: 'georgette-crepe', name: 'Crepe Georgette', category: 'Chiffon & Georgette', desc: 'Springy grainy-matte georgette', prompt: 'classic crepe georgette fabric with a springy twisted-yarn matte texture and structured fluid folds', sheen: 0.05, grain: 0.12 },
+  { id: 'heavy-georgette', name: 'Heavy Georgette', category: 'Chiffon & Georgette', desc: 'Opaque rich-drape georgette', prompt: 'opaque heavy georgette fabric with deep velvety shadow folds and fine matte crepe grain', sheen: 0.06, grain: 0.11 },
+  { id: 'crinkle-cotton', name: 'Crinkle Cotton', category: 'Cotton & Linen', desc: 'Breezy crinkled natural cotton', prompt: 'breathable crinkle cotton fabric with natural organic crinkle pleats and soft matte cotton fibers', sheen: 0.03, grain: 0.16 },
+  { id: 'turkish-cotton', name: 'Turkish Cotton', category: 'Cotton & Linen', desc: 'Crisp structured breathable cotton', prompt: 'premium Turkish cotton hijab fabric with a neat fine-spun matte weave and clean structured folds', sheen: 0.04, grain: 0.09 },
+  { id: 'voile-cotton', name: 'Swiss Cotton Voile', category: 'Cotton & Linen', desc: 'Featherlight soft combed cotton', prompt: 'featherlight combed cotton voile fabric with a soft airy matte finish and delicate weave', sheen: 0.05, grain: 0.07 },
+  { id: 'pure-linen', name: 'Belgian Linen', category: 'Cotton & Linen', desc: 'Organic slubbed flax linen weave', prompt: 'natural Belgian linen fabric with authentic visible flax slub weave and earthy matte texture', sheen: 0.04, grain: 0.17 },
+  { id: 'cotton-viscose', name: 'Cotton Viscose', category: 'Cotton & Linen', desc: 'Soft breathable everyday drape', prompt: 'soft cotton-viscose blend fabric with a smooth breathable matte texture and relaxed drape', sheen: 0.07, grain: 0.06 },
+  { id: 'plisse-pleated', name: 'Plissé Pleated', category: 'Textured & Festive', desc: 'Accordion micro-pleated satin-crepe', prompt: 'plissé accordion micro-pleated hijab fabric with crisp parallel vertical pleats and soft satin sheen', sheen: 0.24, grain: 0.15 },
+  { id: 'crush-shimmer', name: 'Crush Shimmer', category: 'Textured & Festive', desc: 'Crushed metallic-thread festive weave', prompt: 'festive crush shimmer fabric with textured crinkled folds and subtle woven metallic thread sparkle', sheen: 0.35, grain: 0.18 },
+  { id: 'organza-silk', name: 'Silk Organza', category: 'Textured & Festive', desc: 'Crisp structured translucent-sheen organza', prompt: 'crisp silk organza fabric with sculptural volume, luminous sheen, and fine sheer-edge structure', sheen: 0.32, grain: 0.06 },
+  { id: 'tissue-silk', name: 'Tissue Silk', category: 'Textured & Festive', desc: 'Gossamer metallic-luster festive silk', prompt: 'gossamer tissue silk fabric woven with fine metallic luster and crisp festive folds', sheen: 0.38, grain: 0.08 },
+  { id: 'jacquard-brocade', name: 'Self-Jacquard', category: 'Textured & Festive', desc: 'Tonal woven floral/geometric pattern', prompt: 'tonal self-jacquard woven hijab fabric featuring subtle raised same-color botanical jacquard patterns', sheen: 0.20, grain: 0.14 },
+  { id: 'chanderi-silk', name: 'Chanderi Silk-Cotton', category: 'Textured & Festive', desc: 'Traditional fine glossy silk-cotton', prompt: 'handloom Chanderi silk-cotton fabric with a delicate translucent luster and refined crisp drape', sheen: 0.22, grain: 0.09 },
+  { id: 'pashmina-cashmere', name: 'Fine Pashmina', category: 'Winter & Luxe', desc: 'Brushed cashmere-soft warm weave', prompt: 'luxurious fine Pashmina cashmere-wool blend fabric with a soft brushed matte nap and cozy drape', sheen: 0.05, grain: 0.14 },
+  { id: 'modal-pashmina', name: 'Modal Pashmina', category: 'Winter & Luxe', desc: 'Lightweight silky-warm twill weave', prompt: 'smooth twill-weave modal pashmina fabric with a gentle satin-matte sheen and supple warmth', sheen: 0.15, grain: 0.09 },
+  { id: 'silk-velvet', name: 'Micro Silk Velvet', category: 'Winter & Luxe', desc: 'Plush light-absorbing luxury velvet', prompt: 'plush micro silk velvet fabric with rich light-catching pile highlights and deep sumptuous shadows', sheen: 0.30, grain: 0.12 },
 ];
 
 const FABRIC_CATEGORIES = ['All', 'Jersey', 'Silk & Satin', 'Chiffon & Georgette', 'Cotton & Linen', 'Textured & Festive', 'Winter & Luxe'];
@@ -65,6 +65,15 @@ function normalizeHex(val) {
   if (!clean.startsWith('#')) clean = '#' + clean;
   if (/^#[0-9A-Fa-f]{6}$/.test(clean)) return clean.toUpperCase();
   return null;
+}
+
+function hexToRgb(hex) {
+  const clean = hex.replace('#', '');
+  return {
+    r: parseInt(clean.substring(0, 2), 16),
+    g: parseInt(clean.substring(2, 4), 16),
+    b: parseInt(clean.substring(4, 6), 16),
+  };
 }
 
 function normalizeImageToJpeg(imgElement, maxDim = 1280) {
@@ -124,6 +133,108 @@ function triggerCleanDownload(dataUrl, filename) {
   }
 }
 
+// Instant Zero-Quota Local Hijab-Region Recolor + Fabric Micro-Texture Renderer
+// Protects warm skin tones & face region while applying color + silk/chiffon/jersey sheen to garment folds
+function renderLocalStudioFallback(sourceDataUrl, targetHex, fabric) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const w = img.naturalWidth || img.width;
+      const h = img.naturalHeight || img.height;
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+
+      const imageData = ctx.getImageData(0, 0, w, h);
+      const data = imageData.data;
+      const target = hexToRgb(targetHex);
+
+      // Estimate dominant hijab color from head-wrap sampling points (top crown & upper shoulders)
+      const sampleCoords = [
+        [0.50, 0.14], [0.42, 0.22], [0.58, 0.22],
+        [0.36, 0.34], [0.64, 0.34], [0.34, 0.48], [0.66, 0.48],
+      ];
+      let sr = 0, sg = 0, sb = 0, count = 0;
+      for (const [nx, ny] of sampleCoords) {
+        const px = Math.min(w - 1, Math.max(0, Math.round(nx * w)));
+        const py = Math.min(h - 1, Math.max(0, Math.round(ny * h)));
+        const idx = (py * w + px) * 4;
+        const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+        // Skip near-white studio backdrop
+        if (r > 238 && g > 238 && b > 238) continue;
+        sr += r; sg += g; sb += b; count++;
+      }
+      const refR = count > 0 ? sr / count : 85;
+      const refG = count > 0 ? sg / count : 75;
+      const refB = count > 0 ? sb / count : 75;
+
+      const sheenStrength = fabric?.sheen || 0;
+      const grainStrength = fabric?.grain || 0;
+
+      for (let y = 0; y < h; y++) {
+        const ny = y / h;
+        // Hijab drapes from crown (~0.06) down over chest/shoulders (~0.68)
+        if (ny < 0.05 || ny > 0.72) continue;
+
+        for (let x = 0; x < w; x++) {
+          const nx = x / w;
+          if (nx < 0.16 || nx > 0.84) continue;
+
+          // Inner face oval protection zone
+          const dxFace = (nx - 0.50) / 0.145;
+          const dyFace = (ny - 0.30) / 0.135;
+          if (dxFace * dxFace + dyFace * dyFace < 1.0) continue;
+
+          const idx = (y * w + x) * 4;
+          const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+
+          // Skip bright white studio background
+          if (r > 235 && g > 235 && b > 235) continue;
+
+          // Skin-tone heuristic guard (YCbCr skin chrominance)
+          const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+          const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+          const isSkin = cr >= 134 && cr <= 174 && cb >= 77 && cb <= 126 && r > g && g > b;
+          if (isSkin) continue;
+
+          // Color distance from sampled hijab cloth
+          const dr = r - refR;
+          const dg = g - refG;
+          const db = b - refB;
+          const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+          if (dist > 115) continue;
+
+          const weight = Math.max(0, Math.min(1, 1 - (dist - 42) / 73));
+          if (weight <= 0.01) continue;
+
+          // Preserve natural fold luminance & shadows
+          const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+          const foldShade = Math.pow(lum, 0.85) * 1.18;
+
+          // Fabric sheen highlight on fold ridges + subtle weave texture
+          const ridgeHighlight = sheenStrength > 0 ? Math.pow(Math.max(0, lum - 0.42), 1.6) * sheenStrength * 220 : 0;
+          const weaveWave = grainStrength > 0 ? (Math.sin(x * 0.9 + y * 0.35) * 0.5 + Math.cos(y * 1.1) * 0.5) * grainStrength * 28 : 0;
+
+          const newR = Math.min(255, Math.max(0, target.r * foldShade + ridgeHighlight + weaveWave));
+          const newG = Math.min(255, Math.max(0, target.g * foldShade + ridgeHighlight + weaveWave));
+          const newB = Math.min(255, Math.max(0, target.b * foldShade + ridgeHighlight + weaveWave));
+
+          data[idx] = Math.round(r * (1 - weight) + newR * weight);
+          data[idx + 1] = Math.round(g * (1 - weight) + newG * weight);
+          data[idx + 2] = Math.round(b * (1 - weight) + newB * weight);
+        }
+      }
+
+      ctx.putImageData(imageData, 0, 0);
+      resolve(canvas.toDataURL('image/png'));
+    };
+    img.onerror = reject;
+    img.src = sourceDataUrl;
+  });
+}
+
 export default function HijabStudioTab({ products = [] }) {
   const [originalBase64, setOriginalBase64] = useState(null);
   const [originalDataUrl, setOriginalDataUrl] = useState(null);
@@ -137,17 +248,22 @@ export default function HijabStudioTab({ products = [] }) {
   const [activeCategory, setActiveCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const [viewMode, setViewMode] = useState('recolored'); // 'recolored' | 'split' | 'original'
+  const [viewMode, setViewMode] = useState('recolored');
   const [splitPercent, setSplitPercent] = useState(50);
   const [isProcessing, setIsProcessing] = useState(false);
   const [loadingTitle, setLoadingTitle] = useState('Applying Hijab Color & Fabric...');
-  const [banner, setBanner] = useState(null); // { msg, type }
+  const [banner, setBanner] = useState(null);
 
   const [history, setHistory] = useState([]);
   const [saveModalOpen, setSaveModalOpen] = useState(false);
   const [apiKeyModalOpen, setApiKeyModalOpen] = useState(false);
   const [apiKeyInput, setApiKeyInput] = useState(() => {
-    try { return localStorage.getItem('GEMINI_API_KEY') || ''; } catch { return ''; }
+    try {
+      const saved = localStorage.getItem('GEMINI_API_KEY') || '';
+      return saved.startsWith('AIza') ? saved : '';
+    } catch {
+      return '';
+    }
   });
 
   const cacheRef = useRef(new Map());
@@ -157,7 +273,8 @@ export default function HijabStudioTab({ products = [] }) {
 
   const getGeminiApiKey = () => {
     try {
-      return (window.__GEMINI_API_KEY__ || localStorage.getItem('GEMINI_API_KEY') || '').trim();
+      const k = (window.__GEMINI_API_KEY__ || localStorage.getItem('GEMINI_API_KEY') || '').trim();
+      return k.startsWith('AIza') ? k : '';
     } catch {
       return '';
     }
@@ -232,15 +349,11 @@ export default function HijabStudioTab({ products = [] }) {
 
   const callGeminiImageEdit = async (base64Image, promptText) => {
     const apiKey = getGeminiApiKey();
-    if (!apiKey) throw new Error('Missing Gemini API key');
+    if (!apiKey) throw new Error('NO_AI_KEY');
 
-    const models = [
-      'gemini-2.5-flash-image',
-      'gemini-3.1-flash-image-preview',
-      'gemini-2.0-flash-exp',
-    ];
-
+    const models = ['gemini-2.5-flash-image', 'gemini-3.1-flash-image-preview'];
     let lastErr = null;
+
     for (const modelName of models) {
       try {
         const res = await fetch(
@@ -264,7 +377,9 @@ export default function HijabStudioTab({ products = [] }) {
           }
         );
         if (!res.ok) {
-          lastErr = new Error(`Model ${modelName} returned HTTP ${res.status}`);
+          const errJson = await res.json().catch(() => ({}));
+          const detail = errJson?.error?.message || `HTTP ${res.status}`;
+          lastErr = new Error(`${res.status}: ${detail}`);
           continue;
         }
         const json = await res.json();
@@ -279,15 +394,15 @@ export default function HijabStudioTab({ products = [] }) {
         lastErr = err;
       }
     }
-    throw lastErr || new Error('No image generated.');
+    throw lastErr || new Error('AI image generation unavailable');
   };
 
   const generateHijabEdit = async (overrideColor = null, overrideFabric = null) => {
     const color = overrideColor || selectedColor;
     const fabric = overrideFabric || selectedFabric;
 
-    if (!originalBase64) {
-      setBanner({ msg: 'Please upload a photo first using "Upload / Change Photo" or pick a product image.', type: 'error' });
+    if (!originalBase64 || !originalDataUrl) {
+      setBanner({ msg: 'Please upload a photo first using "Upload Photo" or pick a product image.', type: 'error' });
       return;
     }
     if (isProcessing) return;
@@ -300,12 +415,6 @@ export default function HijabStudioTab({ products = [] }) {
       setActiveComboBadge(comboLabel);
       if (viewMode === 'original') setViewMode('recolored');
       setBanner(null);
-      return;
-    }
-
-    if (!getGeminiApiKey()) {
-      setApiKeyModalOpen(true);
-      setBanner({ msg: 'Please enter your Gemini API key (🔑 API Key) to run AI Hijab editing.', type: 'info' });
       return;
     }
 
@@ -323,15 +432,36 @@ export default function HijabStudioTab({ products = [] }) {
     ].join(' ');
 
     try {
-      const outputDataUrl = await callGeminiImageEdit(originalBase64, prompt);
+      let outputDataUrl;
+      let usedLocalFallback = false;
+
+      if (getGeminiApiKey()) {
+        try {
+          outputDataUrl = await callGeminiImageEdit(originalBase64, prompt);
+        } catch (aiErr) {
+          outputDataUrl = await renderLocalStudioFallback(originalDataUrl, color.hex, fabric);
+          usedLocalFallback = true;
+          const is429 = String(aiErr?.message || '').includes('429');
+          setBanner({
+            msg: is429
+              ? 'Gemini image quota limit reached (HTTP 429) — applied instant Studio Recolor & Fabric Sheen locally so you can continue working!'
+              : 'Applied instant Studio Recolor & Fabric Sheen locally (add a billing-enabled AIzaSy Gemini API key for full AI generative re-draping).',
+            type: 'info',
+          });
+        }
+      } else {
+        outputDataUrl = await renderLocalStudioFallback(originalDataUrl, color.hex, fabric);
+        usedLocalFallback = true;
+      }
+
       cacheRef.current.set(cacheKey, outputDataUrl);
       setCurrentResultDataUrl(outputDataUrl);
-      setActiveComboBadge(comboLabel);
+      setActiveComboBadge(usedLocalFallback ? `${comboLabel} (Studio)` : comboLabel);
       setHistory((prev) => [{ key: cacheKey, label: comboLabel, dataUrl: outputDataUrl, color, fabric }, ...prev]);
       if (viewMode === 'original') setViewMode('recolored');
     } catch (err) {
       console.error(err);
-      setBanner({ msg: 'Could not process image. Please verify your Gemini API key and internet connection, then try again.', type: 'error' });
+      setBanner({ msg: 'Could not process image. Please try another photo.', type: 'error' });
     } finally {
       setIsProcessing(false);
     }
@@ -407,7 +537,7 @@ export default function HijabStudioTab({ products = [] }) {
           <div>
             <h2 style={{ fontSize: '1.25rem', margin: 0, color: 'var(--brand-plum)' }}>Hijab Color &amp; Fabric Studio</h2>
             <p style={{ fontSize: '0.8rem', color: '#1E6F50', fontWeight: 600, margin: '2px 0 0' }}>
-              AI Hijab-Only Recolor · Face, Skin &amp; Dress 100% Locked
+              Instant Hijab Recolor &amp; 30 Fabric Textures · Face &amp; Dress Locked
             </p>
           </div>
         </div>
@@ -419,7 +549,7 @@ export default function HijabStudioTab({ products = [] }) {
             className="btn-outline"
             style={{ padding: '8px 12px', fontSize: '0.8rem', display: 'inline-flex', alignItems: 'center', gap: 6 }}
           >
-            <KeyRound size={14} /> {getGeminiApiKey() ? 'API Key Set' : 'Set API Key'}
+            <KeyRound size={14} /> {getGeminiApiKey() ? 'AI Key Active' : 'AI Key (Optional)'}
           </button>
 
           <button
@@ -832,18 +962,18 @@ export default function HijabStudioTab({ products = [] }) {
         </div>
       )}
 
-      {/* Gemini API Key Modal */}
+      {/* Optional AI Studio API Key Modal */}
       {apiKeyModalOpen && (
         <div onClick={() => setApiKeyModalOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 70, background: 'rgba(20,10,15,0.68)', display: 'grid', placeItems: 'center', padding: 16 }}>
           <div onClick={(e) => e.stopPropagation()} style={{ background: '#fff', width: '100%', maxWidth: 420, borderRadius: 16, padding: 18, border: '1px solid var(--border-sand)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--brand-plum)' }}>Gemini API Key Setup</div>
+              <div style={{ fontWeight: 700, fontSize: '0.95rem', color: 'var(--brand-plum)' }}>AI Studio Key (Optional)</div>
               <button type="button" onClick={() => setApiKeyModalOpen(false)} style={{ background: 'var(--bg-cream)', border: 'none', borderRadius: '50%', width: 28, height: 28, cursor: 'pointer', display: 'grid', placeItems: 'center' }}>
                 <X size={14} />
               </button>
             </div>
             <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: 12, lineHeight: 1.45 }}>
-              Enter your Google Gemini API key to enable AI hijab color &amp; fabric editing inside the Admin Portal (stored locally in your browser).
+              Studio Recolor &amp; Fabric Sheen already works immediately without an API key. If you have a billing-enabled Google AI Studio key (starts with <strong>AIzaSy...</strong>), paste it below for generative AI re-draping.
             </p>
             <input
               type="password"
@@ -852,18 +982,33 @@ export default function HijabStudioTab({ products = [] }) {
               placeholder="AIzaSy..."
               style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--border-sand)', fontFamily: 'monospace', fontSize: '0.82rem', marginBottom: 12 }}
             />
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+              <button
+                type="button"
+                className="btn-outline"
+                onClick={() => {
+                  try { localStorage.removeItem('GEMINI_API_KEY'); } catch {}
+                  window.__GEMINI_API_KEY__ = '';
+                  setApiKeyInput('');
+                  setApiKeyModalOpen(false);
+                  setBanner({ msg: 'Switched to instant local Studio Recolor mode (no API quota needed).', type: 'success' });
+                }}
+              >
+                Clear Key (Use Local Mode)
+              </button>
               <button
                 type="button"
                 className="btn-primary"
                 onClick={() => {
                   const key = apiKeyInput.trim();
-                  if (key) {
-                    try { localStorage.setItem('GEMINI_API_KEY', key); } catch {}
-                    window.__GEMINI_API_KEY__ = key;
-                    setApiKeyModalOpen(false);
-                    setBanner({ msg: 'Gemini API key saved! Select any color or fabric to apply.', type: 'success' });
+                  if (!key.startsWith('AIza')) {
+                    setBanner({ msg: 'Google AI Studio keys must start with "AIzaSy...". Leave blank to use instant local Studio mode.', type: 'error' });
+                    return;
                   }
+                  try { localStorage.setItem('GEMINI_API_KEY', key); } catch {}
+                  window.__GEMINI_API_KEY__ = key;
+                  setApiKeyModalOpen(false);
+                  setBanner({ msg: 'AI Studio key saved! Select any color or fabric to apply.', type: 'success' });
                 }}
               >
                 Save Key
