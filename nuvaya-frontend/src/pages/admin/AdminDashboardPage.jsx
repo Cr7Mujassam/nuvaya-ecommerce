@@ -7,6 +7,7 @@ import {
   LayoutDashboard, Layers, LogOut, Sparkles, AlertTriangle, CheckCircle2, ExternalLink, Pencil, X, Star, BadgeCheck, MessageSquareReply, Wallet
 } from 'lucide-react';
 import axiosClient, { FALLBACK_IMAGE, resolveAssetUrl } from '../../api/axiosClient';
+import HijabStudioTab from '../../components/admin/HijabStudioTab';
 
 const emptyProductForm = {
   name: '',
