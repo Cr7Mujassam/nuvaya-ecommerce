@@ -135,7 +135,47 @@ function triggerCleanDownload(dataUrl, filename) {
 
 // Instant Zero-Quota Local Hijab-Region Recolor + Fabric Micro-Texture Renderer
 // Protects warm skin tones & face region while applying color + silk/chiffon/jersey sheen to garment folds
-function renderLocalStudioFallback(sourceDataUrl, targetHex, fabric) {
+function rgbToHsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  let h = 0, s = 0;
+  const l = (max + min) / 2;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+      case g: h = (b - r) / d + 2; break;
+      default: h = (r - g) / d + 4; break;
+    }
+    h /= 6;
+  }
+  return [h, s, l];
+}
+
+function hslToRgb(h, s, l) {
+  let r, g, b;
+  if (s === 0) {
+    r = g = b = l;
+  } else {
+    const hue2rgb = (p, q, t) => {
+      if (t < 0) t += 1;
+      if (t > 1) t -= 1;
+      if (t < 1 / 6) return p + (q - p) * 6 * t;
+      if (t < 1 / 2) return q;
+      if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+      return p;
+    };
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    const p = 2 * l - q;
+    r = hue2rgb(p, q, h + 1 / 3);
+    g = hue2rgb(p, q, h);
+    b = hue2rgb(p, q, h - 1 / 3);
+  }
+  return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+}
+
+function renderLocalStudioFallback(sourceDataUrl, targetHex, fabric, customSampleRgb = null) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
@@ -150,76 +190,88 @@ function renderLocalStudioFallback(sourceDataUrl, targetHex, fabric) {
       const imageData = ctx.getImageData(0, 0, w, h);
       const data = imageData.data;
       const target = hexToRgb(targetHex);
+      const [tH, tS, tL] = rgbToHsl(target.r, target.g, target.b);
 
-      // Estimate dominant hijab color from head-wrap sampling points (top crown & upper shoulders)
-      const sampleCoords = [
-        [0.50, 0.14], [0.42, 0.22], [0.58, 0.22],
-        [0.36, 0.34], [0.64, 0.34], [0.34, 0.48], [0.66, 0.48],
-      ];
-      let sr = 0, sg = 0, sb = 0, count = 0;
-      for (const [nx, ny] of sampleCoords) {
-        const px = Math.min(w - 1, Math.max(0, Math.round(nx * w)));
-        const py = Math.min(h - 1, Math.max(0, Math.round(ny * h)));
-        const idx = (py * w + px) * 4;
-        const r = data[idx], g = data[idx + 1], b = data[idx + 2];
-        // Skip near-white studio backdrop
-        if (r > 238 && g > 238 && b > 238) continue;
-        sr += r; sg += g; sb += b; count++;
+      // Sample hijab cloth color from forehead wrap & lower chest drape (avoiding central face oval)
+      let refR, refG, refB;
+      if (customSampleRgb) {
+        ({ r: refR, g: refG, b: refB } = customSampleRgb);
+      } else {
+        const sampleCoords = [
+          [0.50, 0.12], [0.38, 0.22], [0.62, 0.22],
+          [0.32, 0.45], [0.68, 0.45], [0.45, 0.72], [0.58, 0.78],
+        ];
+        let sr = 0, sg = 0, sb = 0, count = 0;
+        for (const [nx, ny] of sampleCoords) {
+          const px = Math.min(w - 1, Math.max(0, Math.round(nx * w)));
+          const py = Math.min(h - 1, Math.max(0, Math.round(ny * h)));
+          const idx = (py * w + px) * 4;
+          const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+          if (r > 235 && g > 235 && b > 235) continue;
+          sr += r; sg += g; sb += b; count++;
+        }
+        refR = count > 0 ? sr / count : 145;
+        refG = count > 0 ? sg / count : 105;
+        refB = count > 0 ? sb / count : 95;
       }
-      const refR = count > 0 ? sr / count : 85;
-      const refG = count > 0 ? sg / count : 75;
-      const refB = count > 0 ? sb / count : 75;
 
       const sheenStrength = fabric?.sheen || 0;
       const grainStrength = fabric?.grain || 0;
 
       for (let y = 0; y < h; y++) {
         const ny = y / h;
-        // Hijab drapes from crown (~0.06) down over chest/shoulders (~0.68)
-        if (ny < 0.05 || ny > 0.72) continue;
+        if (ny < 0.03 || ny > 0.99) continue;
 
         for (let x = 0; x < w; x++) {
           const nx = x / w;
-          if (nx < 0.16 || nx > 0.84) continue;
+          if (nx < 0.08 || nx > 0.92) continue;
 
-          // Inner face oval protection zone
-          const dxFace = (nx - 0.50) / 0.145;
-          const dyFace = (ny - 0.30) / 0.135;
-          if (dxFace * dxFace + dyFace * dyFace < 1.0) continue;
+          // Tight inner face oval guard (eyes, nose, lips, cheeks)
+          const dxFace = (nx - 0.48) / 0.135;
+          const dyFace = (ny - 0.34) / 0.145;
+          const inFaceOval = dxFace * dxFace + dyFace * dyFace < 1.0;
 
           const idx = (y * w + x) * 4;
           const r = data[idx], g = data[idx + 1], b = data[idx + 2];
 
-          // Skip bright white studio background
-          if (r > 235 && g > 235 && b > 235) continue;
+          // Skip bright white/grey studio background
+          const maxC = Math.max(r, g, b);
+          const minC = Math.min(r, g, b);
+          if (minC > 218 && (maxC - minC) < 18) continue;
 
-          // Skin-tone heuristic guard (YCbCr skin chrominance)
-          const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
-          const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
-          const isSkin = cr >= 134 && cr <= 174 && cb >= 77 && cb <= 126 && r > g && g > b;
-          if (isSkin) continue;
+          // Only block skin inside/adjacent to the face & neck region
+          if (inFaceOval) continue;
+          const dxFaceWide = (nx - 0.48) / 0.175;
+          const dyFaceWide = (ny - 0.36) / 0.185;
+          if (dxFaceWide * dxFaceWide + dyFaceWide * dyFaceWide < 1.0) {
+            const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+            const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+            if (cr >= 137 && cr <= 172 && cb >= 80 && cb <= 123 && (r - b) > 28) continue;
+          }
 
-          // Color distance from sampled hijab cloth
+          // Match pixels belonging to the hijab fabric color family
           const dr = r - refR;
           const dg = g - refG;
           const db = b - refB;
           const dist = Math.sqrt(dr * dr + dg * dg + db * db);
-          if (dist > 115) continue;
+          if (dist > 135) continue;
 
-          const weight = Math.max(0, Math.min(1, 1 - (dist - 42) / 73));
+          const weight = Math.max(0, Math.min(1, 1 - (dist - 55) / 80));
           if (weight <= 0.01) continue;
 
-          // Preserve natural fold luminance & shadows
-          const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-          const foldShade = Math.pow(lum, 0.85) * 1.18;
+          // Preserve natural fold shading while shifting Hue & Saturation to target color
+          const [, origS, origL] = rgbToHsl(r, g, b);
+          const blendedL = Math.min(0.94, Math.max(0.06, origL * (0.55 + tL * 0.9)));
+          const blendedS = Math.min(1, tS * 0.88 + origS * 0.12);
+          let [newR, newG, newB] = hslToRgb(tH, blendedS, blendedL);
 
-          // Fabric sheen highlight on fold ridges + subtle weave texture
-          const ridgeHighlight = sheenStrength > 0 ? Math.pow(Math.max(0, lum - 0.42), 1.6) * sheenStrength * 220 : 0;
-          const weaveWave = grainStrength > 0 ? (Math.sin(x * 0.9 + y * 0.35) * 0.5 + Math.cos(y * 1.1) * 0.5) * grainStrength * 28 : 0;
+          // Add fabric sheen highlights & weave grain
+          const ridgeHighlight = sheenStrength > 0 ? Math.pow(Math.max(0, origL - 0.40), 1.5) * sheenStrength * 210 : 0;
+          const weaveWave = grainStrength > 0 ? (Math.sin(x * 0.95 + y * 0.35) * 0.5 + Math.cos(y * 1.15) * 0.5) * grainStrength * 26 : 0;
 
-          const newR = Math.min(255, Math.max(0, target.r * foldShade + ridgeHighlight + weaveWave));
-          const newG = Math.min(255, Math.max(0, target.g * foldShade + ridgeHighlight + weaveWave));
-          const newB = Math.min(255, Math.max(0, target.b * foldShade + ridgeHighlight + weaveWave));
+          newR = Math.min(255, Math.max(0, newR + ridgeHighlight + weaveWave));
+          newG = Math.min(255, Math.max(0, newG + ridgeHighlight + weaveWave));
+          newB = Math.min(255, Math.max(0, newB + ridgeHighlight + weaveWave));
 
           data[idx] = Math.round(r * (1 - weight) + newR * weight);
           data[idx + 1] = Math.round(g * (1 - weight) + newG * weight);
