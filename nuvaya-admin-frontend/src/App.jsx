@@ -1,3 +1,4 @@
+import WinterSnowOverlay from './components/common/WinterSnowOverlay';
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import GlobalLoadingOverlay from './components/common/GlobalLoadingOverlay';
@@ -15,7 +16,8 @@ export default function App() {
     <BrowserRouter>
       <GlobalLoadingOverlay />
       <main style={{ minHeight: '100vh' }}>
-        <Routes>
+        <WinterSnowOverlay />
+      <Routes>
           <Route path="/login" element={<AdminLoginPage />} />
           <Route path="/admin/login" element={<Navigate to="/login" replace />} />
           <Route

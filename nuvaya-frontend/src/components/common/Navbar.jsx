@@ -77,12 +77,27 @@ export default function Navbar() {
             {mobileMenu ? <X size={24} /> : <Menu size={24} />}
           </button>
 
-          <Link to="/" style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', flexShrink: 0 }}>
-            <span className="crest-font" style={{ fontSize: '1.65rem', fontWeight: 600, letterSpacing: '0.24em', color: 'var(--brand-plum)', lineHeight: 1 }}>
-              NUVAYA
-            </span>
-            <span style={{ fontSize: '0.55rem', letterSpacing: '0.32em', color: 'var(--brand-gold-dark)', fontWeight: 700, textTransform: 'uppercase', marginTop: 4 }}>
-              Modest Luxury
+          <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
+            <img
+              src="/nuvaya-logo.png?v=winter"
+              alt="NuVaya Winter Emblem"
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: '50%',
+                border: '1.5px solid var(--brand-gold)',
+                objectFit: 'cover',
+                boxShadow: '0 4px 12px rgba(44, 20, 31, 0.18)',
+                flexShrink: 0
+              }}
+            />
+            <span style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+              <span className="crest-font" style={{ fontSize: '1.55rem', fontWeight: 600, letterSpacing: '0.22em', color: 'var(--brand-plum)', lineHeight: 1 }}>
+                NUVAYA
+              </span>
+              <span style={{ fontSize: '0.54rem', letterSpacing: '0.28em', color: 'var(--brand-gold-dark)', fontWeight: 700, textTransform: 'uppercase', marginTop: 4 }}>
+                Winter Edition
+              </span>
             </span>
           </Link>
         </div>
