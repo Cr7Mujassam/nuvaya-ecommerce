@@ -28,6 +28,10 @@ public class StoreSettingsService {
         existing.setDefaultDeliveryCharge(updated.getDefaultDeliveryCharge());
         existing.setFreeDeliveryThresholdEnabled(updated.isFreeDeliveryThresholdEnabled());
         existing.setFreeDeliveryThreshold(updated.getFreeDeliveryThreshold());
+        existing.setCodEnabled(updated.isCodEnabled());
+        existing.setOnlinePaymentEnabled(updated.isOnlinePaymentEnabled());
+        existing.setWhatsappCheckoutEnabled(updated.isWhatsappCheckoutEnabled());
+        existing.setCodHandlingFee(updated.getCodHandlingFee() != null ? updated.getCodHandlingFee() : java.math.BigDecimal.ZERO);
 
         existing.setSaleActive(updated.isSaleActive());
         existing.setSaleType(updated.getSaleType());

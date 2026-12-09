@@ -2297,6 +2297,130 @@ export default function AdminDashboardPage() {
               <label style={lbl}>Top Announcement Banner</label>
               <input value={settings.announcementText || ''} onChange={(e) => setSettings({ ...settings, announcementText: e.target.value })} style={inp} />
             </div>
+
+            <div style={{ marginTop: 8, padding: 20, borderRadius: 14, background: '#FAF6EE', border: '1.5px solid var(--brand-gold)', display: 'grid', gap: 14 }}>
+              <div>
+                <div style={{ fontSize: '0.68rem', letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--brand-gold-dark)', fontWeight: 700 }}>
+                  CHECKOUT GATEWAY CONTROL
+                </div>
+                <h3 style={{ fontSize: '1.3rem', color: 'var(--brand-plum)' }}>Payment Methods &amp; Checkout Controls</h3>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                  Toggle which payment methods appear live on nuvaya.co.in checkout (COD remains restricted to orders below ₹300).
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gap: 10 }}>
+                <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', borderRadius: 10, background: '#fff', border: '1px solid var(--border-sand)', cursor: 'pointer' }}>
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--brand-plum)' }}>Cash on Delivery (COD)</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Active on eligible orders under ₹300 when enabled</div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={settings.codEnabled !== false}
+                    onChange={(e) => setSettings({ ...settings, codEnabled: e.target.checked })}
+                  />
+                </label>
+
+                <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', borderRadius: 10, background: '#fff', border: '1px solid var(--border-sand)', cursor: 'pointer' }}>
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--brand-plum)' }}>Online Payment (Razorpay — UPI / Cards / NetBanking)</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Instant gateway checkout for prepaid orders</div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={settings.onlinePaymentEnabled !== false}
+                    onChange={(e) => setSettings({ ...settings, onlinePaymentEnabled: e.target.checked })}
+                  />
+                </label>
+
+                <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', borderRadius: 10, background: '#fff', border: '1px solid var(--border-sand)', cursor: 'pointer' }}>
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--brand-plum)' }}>WhatsApp Checkout</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Direct order confirmation &amp; payment handoff via WhatsApp</div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={settings.whatsappCheckoutEnabled !== false}
+                    onChange={(e) => setSettings({ ...settings, whatsappCheckoutEnabled: e.target.checked })}
+                  />
+                </label>
+              </div>
+
+              <div>
+                <label style={lbl}>Additional COD Handling Fee (₹, added on top of ₹35 nominal COD fee)</label>
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  value={settings.codHandlingFee ?? 0}
+                  onChange={(e) => setSettings({ ...settings, codHandlingFee: e.target.value })}
+                  style={inp}
+                />
+              </div>
+            </div>
+
+            <div style={{ marginTop: 8, padding: 20, borderRadius: 14, background: '#FAF6EE', border: '1.5px solid var(--brand-gold)', display: 'grid', gap: 14 }}>
+              <div>
+                <div style={{ fontSize: '0.68rem', letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--brand-gold-dark)', fontWeight: 700 }}>
+                  CHECKOUT GATEWAY CONTROL
+                </div>
+                <h3 style={{ fontSize: '1.3rem', color: 'var(--brand-plum)' }}>Payment Methods &amp; Checkout Controls</h3>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                  Toggle which payment methods appear live on nuvaya.co.in checkout (COD remains restricted to orders below ₹300).
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gap: 10 }}>
+                <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', borderRadius: 10, background: '#fff', border: '1px solid var(--border-sand)', cursor: 'pointer' }}>
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--brand-plum)' }}>Cash on Delivery (COD)</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Active on eligible orders under ₹300 when enabled</div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={settings.codEnabled !== false}
+                    onChange={(e) => setSettings({ ...settings, codEnabled: e.target.checked })}
+                  />
+                </label>
+
+                <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', borderRadius: 10, background: '#fff', border: '1px solid var(--border-sand)', cursor: 'pointer' }}>
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--brand-plum)' }}>Online Payment (Razorpay — UPI / Cards / NetBanking)</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Instant gateway checkout for prepaid orders</div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={settings.onlinePaymentEnabled !== false}
+                    onChange={(e) => setSettings({ ...settings, onlinePaymentEnabled: e.target.checked })}
+                  />
+                </label>
+
+                <label style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 14px', borderRadius: 10, background: '#fff', border: '1px solid var(--border-sand)', cursor: 'pointer' }}>
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--brand-plum)' }}>WhatsApp Checkout</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Direct order confirmation &amp; payment handoff via WhatsApp</div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={settings.whatsappCheckoutEnabled !== false}
+                    onChange={(e) => setSettings({ ...settings, whatsappCheckoutEnabled: e.target.checked })}
+                  />
+                </label>
+              </div>
+
+              <div>
+                <label style={lbl}>Additional COD Handling Fee (₹, added on top of ₹35 nominal COD fee)</label>
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  value={settings.codHandlingFee ?? 0}
+                  onChange={(e) => setSettings({ ...settings, codHandlingFee: e.target.value })}
+                  style={inp}
+                />
+              </div>
+            </div>
             <div style={{ marginTop: 10, padding: 20, borderRadius: 14, background: 'linear-gradient(135deg, #FAF5EC 0%, #F3E8D6 100%)', border: '1.5px solid var(--brand-gold)', display: 'grid', gap: 14 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
                 <div>

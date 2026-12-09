@@ -37,6 +37,8 @@ public class StoreSettings {
     private BigDecimal codHandlingFee = BigDecimal.ZERO;
     @Column(name = "online_payment_enabled") @Builder.Default
     private Boolean onlinePaymentEnabled = true;
+    @Column(name = "whatsapp_checkout_enabled") @Builder.Default
+    private Boolean whatsappCheckoutEnabled = true;
 
     public boolean isCodEnabled() {
         return codEnabled == null || codEnabled;
@@ -44,6 +46,10 @@ public class StoreSettings {
 
     public boolean isOnlinePaymentEnabled() {
         return onlinePaymentEnabled == null || onlinePaymentEnabled;
+    }
+
+    public boolean isWhatsappCheckoutEnabled() {
+        return whatsappCheckoutEnabled == null || whatsappCheckoutEnabled;
     }
 
     // Live Sale & Offer Campaign Fields

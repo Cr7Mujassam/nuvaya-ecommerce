@@ -48,6 +48,9 @@ public class OrderService {
         if (pm == PaymentMethod.ONLINE && !settings.isOnlinePaymentEnabled()) {
             throw new BusinessValidationException("Online payment is currently disabled.");
         }
+        if (pm == PaymentMethod.WHATSAPP && !settings.isWhatsappCheckoutEnabled()) {
+            throw new BusinessValidationException("WhatsApp checkout is currently disabled.");
+        }
         PaymentStatus initialPayStatus = (pm == PaymentMethod.COD) ? PaymentStatus.COD_PENDING : PaymentStatus.PENDING;
         boolean deductStockNow = (pm == PaymentMethod.ONLINE);
 

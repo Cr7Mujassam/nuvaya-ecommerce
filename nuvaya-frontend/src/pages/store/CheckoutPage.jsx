@@ -34,9 +34,10 @@ export default function CheckoutPage() {
   const onlineEnabled = storeSettings?.onlinePaymentEnabled !== false;
   const codEnabled = storeSettings?.codEnabled !== false;
   const codFee = Number(storeSettings?.codHandlingFee || 0);
+  const whatsappEnabled = storeSettings?.whatsappCheckoutEnabled !== false;
 
   const [deliveryType, setDeliveryType] = useState('STANDARD');
-  const [paymentMethod, setPaymentMethod] = useState(onlineEnabled ? 'ONLINE' : codEnabled ? 'COD' : 'WHATSAPP');
+  const [paymentMethod, setPaymentMethod] = useState(onlineEnabled ? 'ONLINE' : whatsappEnabled ? 'WHATSAPP' : 'COD');
   const [form, setForm] = useState({
     customerName: '',
     customerMobile: '',
@@ -60,9 +61,13 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     if (paymentMethod === 'COD' && !codEligible) {
-      setPaymentMethod(onlineEnabled ? 'ONLINE' : 'WHATSAPP');
+      setPaymentMethod(onlineEnabled ? 'ONLINE' : whatsappEnabled ? 'WHATSAPP' : 'COD');
+    } else if (paymentMethod === 'ONLINE' && !onlineEnabled) {
+      setPaymentMethod(whatsappEnabled ? 'WHATSAPP' : codEligible ? 'COD' : 'WHATSAPP');
+    } else if (paymentMethod === 'WHATSAPP' && !whatsappEnabled) {
+      setPaymentMethod(onlineEnabled ? 'ONLINE' : codEligible ? 'COD' : 'ONLINE');
     }
-  }, [paymentMethod, codEligible, onlineEnabled]);
+  }, [paymentMethod, codEligible, onlineEnabled, whatsappEnabled]);
   const initiatedRef = useRef(false);
 
   useEffect(() => {
@@ -349,7 +354,7 @@ export default function CheckoutPage() {
               </div>
             )}
 
-            <div
+            {whatsappEnabled && (<div
               onClick={() => setPaymentMethod('WHATSAPP')}
               style={{
                 display: 'flex',
@@ -370,7 +375,7 @@ export default function CheckoutPage() {
                   <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>Checkout directly to WhatsApp to pay via UPI / chat with our team</div>
                 </div>
               </div>
-            </div>
+            </div>)}
           </div>
         </div>
 
