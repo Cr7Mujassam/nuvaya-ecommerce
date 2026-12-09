@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useSearchParams, useLocation, Link } from 'react-router-dom';
+import DownloadAppPage from './pages/DownloadAppPage';
 import axiosClient from './api/axiosClient';
 import { trackMetaPageView } from './utils/metaPixel';
 import { CartProvider } from './context/CartContext';
