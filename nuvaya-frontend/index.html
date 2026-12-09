@@ -21,6 +21,12 @@
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
     <script>
+      window.__nuvayaDeferredPrompt = null;
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        window.__nuvayaDeferredPrompt = e;
+        window.dispatchEvent(new CustomEvent("nuvaya:install-available"));
+      });
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", function () {
           navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).then(function (reg) {

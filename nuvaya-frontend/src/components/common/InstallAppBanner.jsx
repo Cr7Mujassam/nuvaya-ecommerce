@@ -1,161 +1,269 @@
 import React, { useEffect, useState } from 'react';
-import { Download, X, Share } from 'lucide-react';
+import { Download, Smartphone, Share, PlusSquare, MoreVertical, X } from 'lucide-react';
 import axiosClient from '../../api/axiosClient';
 
 function detectPlatform() {
-  const ua = (window.navigator.userAgent || '').toLowerCase();
-  if (/iphone|ipad|ipod/.test(ua)) return 'ios';
-  if (/android/.test(ua)) return 'android';
-  return 'desktop';
+  const ua = navigator.userAgent || '';
+  if (/iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'IOS';
+  if (/Android/i.test(ua)) return 'ANDROID';
+  return 'DESKTOP';
 }
 
-function recordAppInstallOnce(sourceHint) {
-  try {
-    if (localStorage.getItem('nuvaya_app_installed_logged') === '1') return;
-    localStorage.setItem('nuvaya_app_installed_logged', '1');
-    let vid = localStorage.getItem('nuvaya_vid');
-    if (!vid) {
-      vid = `v_${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`;
-      localStorage.setItem('nuvaya_vid', vid);
-    }
-    const platform = detectPlatform();
-    axiosClient.post('/store/track', {
-      path: `/__app_install__/${platform}`,
-      visitorId: vid,
-      referrer: sourceHint || 'pwa_install'
-    }).catch(() => {});
-  } catch {}
+function isRunningStandalone() {
+  return (
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true
+  );
 }
 
 export default function InstallAppBanner() {
-  const [deferredPrompt, setDeferredPrompt] = useState(null);
-  const [showIosGuide, setShowIosGuide] = useState(false);
-  const [dismissed, setDismissed] = useState(() => {
-    try { return sessionStorage.getItem('nuvaya_pwa_dismissed') === '1'; } catch { return false; }
-  });
+  const [deferredPrompt, setDeferredPrompt] = useState(() => window.__nuvayaDeferredPrompt || null);
+  const [showFloating, setShowFloating] = useState(false);
+  const [showGuideModal, setShowGuideModal] = useState(false);
+  const [installed, setInstalled] = useState(() => isRunningStandalone());
+
+  const platform = detectPlatform();
+
+  const recordInstall = async () => {
+    try {
+      if (localStorage.getItem('nuvaya_app_install_tracked') === '1') return;
+      localStorage.setItem('nuvaya_app_install_tracked', '1');
+      await axiosClient.post('/store/track', {
+        path: '/pwa-install',
+        eventType: 'APP_INSTALL',
+        platform,
+      });
+    } catch {}
+  };
 
   useEffect(() => {
-    const isStandalone =
-      window.matchMedia('(display-mode: standalone)').matches ||
-      window.navigator.standalone === true;
-
-    if (isStandalone) {
-      recordAppInstallOnce('standalone_launch');
-      return undefined;
+    if (isRunningStandalone()) {
+      setInstalled(true);
+      recordInstall();
+      return;
     }
+
+    const dismissed = sessionStorage.getItem('nuvaya_install_banner_dismissed') === '1';
 
     const onBeforeInstall = (e) => {
       e.preventDefault();
+      window.__nuvayaDeferredPrompt = e;
       setDeferredPrompt(e);
+      if (!dismissed) setShowFloating(true);
     };
+
+    const onInstallAvailable = () => {
+      if (window.__nuvayaDeferredPrompt) {
+        setDeferredPrompt(window.__nuvayaDeferredPrompt);
+        if (!dismissed) setShowFloating(true);
+      }
+    };
+
     const onAppInstalled = () => {
-      recordAppInstallOnce('browser_appinstalled');
+      window.__nuvayaDeferredPrompt = null;
       setDeferredPrompt(null);
-      setDismissed(true);
+      setShowFloating(false);
+      setShowGuideModal(false);
+      setInstalled(true);
+      recordInstall();
     };
+
+    // Triggered by the Homepage "Download NuVaya App" section or Footer "Get the App" button
+    const onOpenInstall = async () => {
+      const promptEvent = window.__nuvayaDeferredPrompt || deferredPrompt;
+      if (promptEvent) {
+        try {
+          await promptEvent.prompt();
+          const choice = await promptEvent.userChoice;
+          if (choice?.outcome === 'accepted') {
+            recordInstall();
+            setShowFloating(false);
+          }
+          window.__nuvayaDeferredPrompt = null;
+          setDeferredPrompt(null);
+          return;
+        } catch {}
+      }
+      setShowGuideModal(true);
+    };
+
+    if (window.__nuvayaDeferredPrompt && !dismissed) {
+      setShowFloating(true);
+    } else if (platform === 'IOS' && !dismissed) {
+      setShowFloating(true);
+    }
 
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('nuvaya:install-available', onInstallAvailable);
     window.addEventListener('appinstalled', onAppInstalled);
-
-    const ua = window.navigator.userAgent || '';
-    const isIos = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
-    const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
-    if (isIos && isSafari) {
-      setShowIosGuide(true);
-    }
+    window.addEventListener('nuvaya:open-install', onOpenInstall);
 
     return () => {
       window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('nuvaya:install-available', onInstallAvailable);
       window.removeEventListener('appinstalled', onAppInstalled);
+      window.removeEventListener('nuvaya:open-install', onOpenInstall);
     };
-  }, []);
+  }, [deferredPrompt, platform]);
 
-  if (dismissed || (!deferredPrompt && !showIosGuide)) return null;
-
-  const handleDismiss = () => {
-    setDismissed(true);
-    try { sessionStorage.setItem('nuvaya_pwa_dismissed', '1'); } catch {}
+  const handleInstallClick = async () => {
+    const promptEvent = window.__nuvayaDeferredPrompt || deferredPrompt;
+    if (promptEvent) {
+      try {
+        await promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        if (choice?.outcome === 'accepted') {
+          recordInstall();
+          setShowFloating(false);
+        }
+        window.__nuvayaDeferredPrompt = null;
+        setDeferredPrompt(null);
+        return;
+      } catch {}
+    }
+    setShowGuideModal(true);
   };
 
-  const handleInstall = async () => {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    try {
-      const choice = await deferredPrompt.userChoice;
-      if (choice && choice.outcome === 'accepted') {
-        recordAppInstallOnce('banner_prompt_accepted');
-      }
-    } catch {}
-    setDeferredPrompt(null);
-    setDismissed(true);
-  };
+  if (installed && !showGuideModal) return null;
 
   return (
-    <div style={{
-      position: 'fixed',
-      left: 12,
-      right: 12,
-      bottom: 'calc(14px + env(safe-area-inset-bottom, 0px))',
-      zIndex: 55,
-      maxWidth: 460,
-      margin: '0 auto',
-      background: '#2C141F',
-      color: '#FBF8F3',
-      border: '1.5px solid #C6A163',
-      borderRadius: 14,
-      padding: '12px 14px',
-      boxShadow: '0 14px 32px rgba(20, 10, 15, 0.35)',
-      display: 'flex',
-      alignItems: 'center',
-      gap: 12
-    }}>
-      <img
-        src="/icon-192.png"
-        alt="NuVaya App"
-        style={{ width: 42, height: 42, borderRadius: 10, border: '1px solid rgba(198,161,99,0.5)', flexShrink: 0, background: '#FFFFFF' }}
-      />
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#F5D487' }}>Install NuVaya App</div>
-        {deferredPrompt ? (
-          <div style={{ fontSize: '0.76rem', color: '#EAE0D5', lineHeight: 1.35 }}>
-            Add NuVaya to your home screen for fast 1-tap shopping & order tracking.
+    <>
+      {showFloating && !installed && (
+        <div style={{
+          position: 'fixed',
+          bottom: 'calc(14px + env(safe-area-inset-bottom, 0px))',
+          left: 12,
+          right: 12,
+          zIndex: 65,
+          maxWidth: 460,
+          margin: '0 auto',
+          background: '#2C141F',
+          color: '#FBF8F3',
+          border: '1.5px solid #C6A163',
+          borderRadius: 16,
+          padding: '12px 14px',
+          boxShadow: '0 14px 36px rgba(20, 10, 15, 0.42)',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 12,
+        }}>
+          <img
+            src="/icon-192.png"
+            alt="NuVaya App"
+            style={{ width: 44, height: 44, borderRadius: 12, border: '1px solid #C6A163', objectFit: 'cover', flexShrink: 0 }}
+          />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#F5D487' }}>Install NuVaya App</div>
+            <div style={{ fontSize: '0.75rem', color: '#EAE0D5', lineHeight: 1.35 }}>
+              1-tap access to new hijab drops, faster checkout &amp; WhatsApp order updates.
+            </div>
           </div>
-        ) : (
-          <div style={{ fontSize: '0.75rem', color: '#EAE0D5', lineHeight: 1.35, display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
-            Tap <Share size={13} color="#F5D487" /> <strong>Share</strong> then <strong>"Add to Home Screen"</strong>.
-          </div>
-        )}
-      </div>
-      {deferredPrompt && (
-        <button
-          type="button"
-          onClick={handleInstall}
-          style={{
-            background: '#C6A163',
-            color: '#2C141F',
-            border: 'none',
-            borderRadius: 9,
-            padding: '8px 13px',
-            fontWeight: 800,
-            fontSize: '0.78rem',
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 5,
-            whiteSpace: 'nowrap'
-          }}
-        >
-          <Download size={14} /> Install
-        </button>
+          <button
+            type="button"
+            onClick={handleInstallClick}
+            style={{
+              background: '#C6A163',
+              color: '#2C141F',
+              border: 'none',
+              borderRadius: 10,
+              padding: '8px 13px',
+              fontWeight: 800,
+              fontSize: '0.78rem',
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <Download size={14} /> Install
+          </button>
+          <button
+            type="button"
+            aria-label="Dismiss"
+            onClick={() => {
+              sessionStorage.setItem('nuvaya_install_banner_dismissed', '1');
+              setShowFloating(false);
+            }}
+            style={{ background: 'none', border: 'none', color: '#CFC2B0', cursor: 'pointer', padding: 4 }}
+          >
+            <X size={16} />
+          </button>
+        </div>
       )}
-      <button
-        type="button"
-        onClick={handleDismiss}
-        aria-label="Close install banner"
-        style={{ background: 'none', border: 'none', color: '#CFC2B4', cursor: 'pointer', padding: 4 }}
-      >
-        <X size={17} />
-      </button>
-    </div>
+
+      {showGuideModal && (
+        <div onClick={() => setShowGuideModal(false)} style={{ position: 'fixed', inset: 0, zIndex: 85, background: 'rgba(20,10,15,0.72)', display: 'grid', placeItems: 'center', padding: 18 }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ background: '#FAF6EE', width: '100%', maxWidth: 420, borderRadius: 18, border: '1.5px solid #C6A163', padding: 22, boxShadow: '0 22px 50px rgba(0,0,0,0.4)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <img src="/icon-192.png" alt="NuVaya" style={{ width: 42, height: 42, borderRadius: 10, border: '1px solid #C6A163' }} />
+                <div>
+                  <div style={{ fontWeight: 800, fontSize: '1.05rem', color: '#2C141F' }}>Install NuVaya App</div>
+                  <div style={{ fontSize: '0.75rem', color: '#6E5A63' }}>Android • iPhone • Desktop</div>
+                </div>
+              </div>
+              <button type="button" onClick={() => setShowGuideModal(false)} style={{ background: '#EFE6D8', border: 'none', borderRadius: '50%', width: 30, height: 30, cursor: 'pointer', display: 'grid', placeItems: 'center' }}>
+                <X size={15} />
+              </button>
+            </div>
+
+            {platform === 'IOS' ? (
+              <div style={{ background: '#fff', borderRadius: 12, padding: 14, border: '1px solid #E5D7C3', display: 'grid', gap: 10, fontSize: '0.84rem', color: '#2C141F' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <Share size={17} color="#9E7B43" />
+                  <span>1. Tap the <strong>Share</strong> icon in Safari at the bottom of your screen.</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <PlusSquare size={17} color="#9E7B43" />
+                  <span>2. Scroll down and tap <strong>&ldquo;Add to Home Screen&rdquo;</strong>.</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <Smartphone size={17} color="#9E7B43" />
+                  <span>3. Tap <strong>Add</strong> — the NuVaya app icon will appear on your home screen.</span>
+                </div>
+              </div>
+            ) : (
+              <div style={{ background: '#fff', borderRadius: 12, padding: 14, border: '1px solid #E5D7C3', display: 'grid', gap: 10, fontSize: '0.84rem', color: '#2C141F' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <MoreVertical size={17} color="#9E7B43" />
+                  <span>1. Tap your browser menu (<strong>⋮</strong> in Chrome or address bar install icon).</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <Download size={17} color="#9E7B43" />
+                  <span>2. Tap <strong>&ldquo;Install App&rdquo;</strong> or <strong>&ldquo;Add to Home Screen&rdquo;</strong>.</span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <Smartphone size={17} color="#9E7B43" />
+                  <span>3. Open NuVaya directly from your home screen with automatic updates.</span>
+                </div>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                recordInstall();
+                setShowGuideModal(false);
+              }}
+              style={{
+                marginTop: 14,
+                width: '100%',
+                background: '#2C141F',
+                color: '#F5D487',
+                border: '1px solid #C6A163',
+                borderRadius: 10,
+                padding: '10px 14px',
+                fontWeight: 700,
+                fontSize: '0.84rem',
+                cursor: 'pointer',
+              }}
+            >
+              Got It
+            </button>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

@@ -119,7 +119,26 @@ export default function Footer() {
               <button type="button" onClick={() => setActiveDoc(LEGAL_DOCS.privacy)} style={textBtn}>
                 Privacy Policy
               </button>
-              <Link to="/admin/login" style={{ color: 'var(--brand-gold)', fontSize: '0.84rem', marginTop: 4 }}>
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent('nuvaya:open-install'))}
+                style={{
+                  marginTop: 4,
+                  background: 'rgba(197,160,101,0.16)',
+                  color: 'var(--brand-gold)',
+                  border: '1px solid var(--brand-gold)',
+                  borderRadius: 8,
+                  padding: '7px 12px',
+                  fontWeight: 700,
+                  fontSize: '0.82rem',
+                  cursor: 'pointer',
+                  textAlign: 'left',
+                  width: 'fit-content',
+                }}
+              >
+                Download Mobile App
+              </button>
+              <Link to="/admin/login" style={{ color: 'var(--brand-gold)', fontSize: '0.84rem', marginTop: 2 }}>
                 Admin Portal
               </Link>
             </div>
