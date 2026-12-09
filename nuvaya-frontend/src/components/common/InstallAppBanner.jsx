@@ -148,7 +148,7 @@ export default function InstallAppBanner() {
           gap: 12,
         }}>
           <img
-            src="/icon-192.png"
+            src="/icon-192.png?v=winter2"
             alt="NuVaya App"
             style={{ width: 44, height: 44, borderRadius: 12, border: '1px solid #C6A163', objectFit: 'cover', flexShrink: 0 }}
           />
@@ -197,7 +197,7 @@ export default function InstallAppBanner() {
           <div onClick={(e) => e.stopPropagation()} style={{ background: '#FAF6EE', width: '100%', maxWidth: 420, borderRadius: 18, border: '1.5px solid #C6A163', padding: 22, boxShadow: '0 22px 50px rgba(0,0,0,0.4)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <img src="/icon-192.png" alt="NuVaya" style={{ width: 42, height: 42, borderRadius: 10, border: '1px solid #C6A163' }} />
+                <img src="/icon-192.png?v=winter2" alt="NuVaya" style={{ width: 42, height: 42, borderRadius: 10, border: '1px solid #C6A163' }} />
                 <div>
                   <div style={{ fontWeight: 800, fontSize: '1.05rem', color: '#2C141F' }}>Install NuVaya App</div>
                   <div style={{ fontSize: '0.75rem', color: '#6E5A63' }}>Android • iPhone • Desktop</div>

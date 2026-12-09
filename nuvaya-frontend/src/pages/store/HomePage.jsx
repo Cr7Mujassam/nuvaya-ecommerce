@@ -761,7 +761,7 @@ export default function HomePage() {
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 18, flex: '1 1 320px' }}>
             <img
-              src="/icon-192.png"
+              src="/icon-192.png?v=winter2"
               alt="NuVaya App"
               style={{ width: 68, height: 68, borderRadius: 18, border: '2px solid var(--brand-gold)', objectFit: 'cover', flexShrink: 0 }}
             />

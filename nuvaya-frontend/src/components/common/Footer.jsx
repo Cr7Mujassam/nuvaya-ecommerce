@@ -68,7 +68,7 @@ export default function Footer() {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
               <img
-                src="/nuvaya-logo.png"
+                src="/nuvaya-logo.png?v=winter2"
                 onError={(e) => { e.currentTarget.style.display = 'none'; }}
                 alt="NuVaya"
                 style={{ width: 46, height: 46, borderRadius: '50%', objectFit: 'cover', border: '1.5px solid var(--brand-gold)' }}

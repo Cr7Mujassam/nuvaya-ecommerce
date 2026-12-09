@@ -219,7 +219,7 @@ export default function DownloadAppPage() {
             boxShadow: '0 26px 60px rgba(25, 10, 17, 0.35)'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 14, paddingBottom: 18, borderBottom: '1px solid rgba(198,161,99,0.28)' }}>
-              <img src="/icon-192.png" alt="NuVaya App Icon" style={{ width: 62, height: 62, borderRadius: 16, border: '1.5px solid #C6A163' }} />
+              <img src="/icon-192.png?v=winter2" alt="NuVaya App Icon" style={{ width: 62, height: 62, borderRadius: 16, border: '1.5px solid #C6A163' }} />
               <div>
                 <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#F5D487', letterSpacing: '0.06em' }}>NuVaya</div>
                 <div style={{ fontSize: '0.78rem', color: '#E2D5C3' }}>Modest Luxury • Hijabs &amp; Abayas</div>

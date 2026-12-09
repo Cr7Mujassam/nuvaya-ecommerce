@@ -79,7 +79,7 @@ export default function Navbar() {
 
           <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
             <img
-              src="/nuvaya-logo.png?v=winter"
+              src="/nuvaya-logo.png?v=winter2"
               alt="NuVaya Winter Emblem"
               style={{
                 width: 40,

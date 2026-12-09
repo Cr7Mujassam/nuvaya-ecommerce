@@ -765,7 +765,7 @@ export default function AdminDashboardPage() {
         <div style={{ maxWidth: 1220, margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 18 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             <img
-              src="/nuvaya-logo.png"
+              src="/nuvaya-logo.png?v=winter2"
               onError={(e) => { e.currentTarget.style.display = 'none'; }}
               alt="NuVaya"
               style={{ width: 62, height: 62, borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--brand-gold)', boxShadow: '0 4px 16px rgba(0,0,0,0.35)' }}
