@@ -18,7 +18,7 @@ export default function AdminLoginPage() {
     try {
       const { data } = await axiosClient.post('/admin/auth/login', { username, password });
       sessionStorage.setItem('nuvaya_admin_jwt', data.token);
-      navigate('/admin');
+      navigate('/');
     } catch {
       setError('Invalid admin credentials');
     } finally {

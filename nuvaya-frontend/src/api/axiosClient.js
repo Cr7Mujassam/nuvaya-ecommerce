@@ -20,10 +20,6 @@ axiosClient.interceptors.request.use(
       config._trackedLoading = true;
       setGlobalLoading(1);
     }
-    const token = sessionStorage.getItem('nuvaya_admin_jwt');
-    if (token && config.url?.startsWith('/admin')) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
     return config;
   },
   (err) => {
@@ -44,10 +40,6 @@ axiosClient.interceptors.response.use(
   (err) => {
     if (err?.config?._trackedLoading) {
       setGlobalLoading(-1);
-    }
-    if ((err.response?.status === 401 || err.response?.status === 403) && window.location.pathname.startsWith('/admin') && !window.location.pathname.includes('/login')) {
-      sessionStorage.removeItem('nuvaya_admin_jwt');
-      window.location.href = '/admin/login';
     }
     return Promise.reject(err);
   }

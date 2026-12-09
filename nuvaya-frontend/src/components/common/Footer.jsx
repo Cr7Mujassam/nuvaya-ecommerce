@@ -138,9 +138,6 @@ export default function Footer() {
               >
                 Download Mobile App
               </button>
-              <Link to="/admin/login" style={{ color: 'var(--brand-gold)', fontSize: '0.84rem', marginTop: 2 }}>
-                Admin Portal
-              </Link>
             </div>
           </div>
 

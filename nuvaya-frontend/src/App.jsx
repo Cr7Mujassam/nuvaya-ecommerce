@@ -16,8 +16,6 @@ import HomePage from './pages/store/HomePage';
 import ShopPage from './pages/store/ShopPage';
 import ProductDetailPage from './pages/store/ProductDetailPage';
 import CheckoutPage from './pages/store/CheckoutPage';
-import AdminLoginPage from './pages/admin/AdminLoginPage';
-import AdminDashboardPage from './pages/admin/AdminDashboardPage';
 import TrackOrderPage from './pages/store/TrackOrderPage';
 
 function OrderSubmittedPage() {
@@ -59,7 +57,6 @@ function PageViewTracker() {
   const location = useLocation();
   useEffect(() => {
     const fullPath = `${location.pathname}${location.search}`;
-    if (location.pathname.startsWith("/admin")) return;
     trackMetaPageView();
     let vid = localStorage.getItem("nuvaya_vid");
     if (!vid) {
@@ -94,8 +91,6 @@ export default function App() {
             <Route path="/checkout" element={<CheckoutPage />} />
             <Route path="/order-submitted" element={<OrderSubmittedPage />} />
             <Route path="/track-order" element={<TrackOrderPage />} />
-            <Route path="/admin/login" element={<AdminLoginPage />} />
-            <Route path="/admin" element={<AdminDashboardPage />} />
           </Routes>
         </main>
         <Footer />

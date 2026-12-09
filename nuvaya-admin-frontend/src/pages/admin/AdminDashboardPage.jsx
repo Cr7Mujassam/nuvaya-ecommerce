@@ -370,7 +370,7 @@ export default function AdminDashboardPage() {
         }));
       }
     } catch {
-      navigate('/admin/login');
+      navigate('/login');
     }
   };
 
@@ -750,7 +750,7 @@ export default function AdminDashboardPage() {
 
   const logout = () => {
     sessionStorage.removeItem('nuvaya_admin_jwt');
-    navigate('/admin/login');
+    navigate('/login');
   };
 
   if (!stats) return <div style={{ padding: 60, textAlign: 'center', color: 'var(--brand-plum)' }}>Loading NuVaya Executive Studio...</div>;
