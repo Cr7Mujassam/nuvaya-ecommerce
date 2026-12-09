@@ -607,7 +607,7 @@ export default function AdminDashboardPage() {
   };
 
   const handleToggleProductStatus = async (product) => {
-    const nextStatus = product.status === 'ACTIVE' ? 'DRAFT' : 'ACTIVE';
+    const nextStatus = product.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
     const matchedCat =
       categories.find((c) => c.id === product.categoryId || c.name === product.categoryName)?.id ||
       categories[0]?.id;
@@ -1136,7 +1136,7 @@ export default function AdminDashboardPage() {
                     <label style={lbl}>Visibility Status</label>
                     <select value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} style={inp}>
                       <option value="ACTIVE">ACTIVE (Visible on Store)</option>
-                      <option value="DRAFT">DRAFT (Hidden)</option>
+                      <option value="INACTIVE">DRAFT (Hidden)</option>
                       <option value="ARCHIVED">ARCHIVED</option>
                     </select>
                   </div>

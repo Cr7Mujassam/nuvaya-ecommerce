@@ -59,6 +59,20 @@ public class AdminProductController {
         return ResponseEntity.ok(productService.updateProduct(id, req));
     }
 
+    @PatchMapping("/products/{id}/status")
+    public ResponseEntity<ProductResponse> updateStatus(@PathVariable Long id, @RequestBody Map<String, String> body) {
+        var product = productRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Product not found: " + id));
+        String raw = body != null ? body.get("status") : null;
+        ProductStatus next = (raw != null && !raw.isBlank())
+                ? ProductStatus.valueOf(raw.trim().toUpperCase())
+                : (product.getStatus() == ProductStatus.ACTIVE ? ProductStatus.INACTIVE : ProductStatus.ACTIVE);
+        product.setStatus(next);
+        productRepository.save(product);
+        return ResponseEntity.ok(productService.getAllAdminProducts(0, 200).getContent().stream()
+                .filter(p -> p.getId().equals(id)).findFirst().orElse(null));
+    }
+
     @DeleteMapping("/products/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         productService.deleteProduct(id);
