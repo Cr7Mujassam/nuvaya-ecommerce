@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ShoppingBag, Search, User, Menu, X, ChevronDown, Heart } from 'lucide-react';
+import { ShoppingBag, Search, Download, Menu, X, ChevronDown, Heart } from 'lucide-react';
 import { useWishlist } from '../../context/WishlistContext';
 import { useCart } from '../../context/CartContext';
 import axiosClient from '../../api/axiosClient';
@@ -124,8 +124,25 @@ export default function Navbar() {
               </span>
             )}
           </Link>
-          <Link to="/admin/login" title="Admin Atelier" style={{ color: 'var(--brand-plum)', display: 'inline-flex', padding: 6 }}>
-            <User size={20} strokeWidth={1.8} />
+          <Link
+            to="/download-app"
+            title="Download NuVaya App"
+            style={{
+              background: 'var(--brand-plum)',
+              color: '#F5D487',
+              border: '1px solid var(--brand-gold)',
+              borderRadius: 999,
+              padding: '6px 12px',
+              fontSize: '0.72rem',
+              fontWeight: 700,
+              letterSpacing: '0.06em',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
+              whiteSpace: 'nowrap'
+            }}
+          >
+            <Download size={13} /> App
           </Link>
           <button onClick={() => setDrawerOpen(true)} aria-label="Shopping Bag" style={{ position: 'relative', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--brand-plum)', display: 'inline-flex', padding: 6 }}>
             <ShoppingBag size={21} strokeWidth={1.8} />
@@ -429,6 +446,7 @@ export default function Navbar() {
           <Link to="/shop?category=best-sellers" onClick={() => setMobileMenu(false)}>Bundles (Pack of 3 & 5)</Link>
           <Link to="/track-order" onClick={() => setMobileMenu(false)}>Track Order</Link>
           <Link to="/wishlist" onClick={() => setMobileMenu(false)}>My Wishlist ({wishlistCount})</Link>
+          <Link to="/download-app" onClick={() => setMobileMenu(false)} style={{ color: 'var(--brand-gold-dark)' }}>Download Mobile App</Link>
         </div>
       )}
     </header>

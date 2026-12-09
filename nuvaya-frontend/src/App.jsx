@@ -91,6 +91,7 @@ export default function App() {
             <Route path="/checkout" element={<CheckoutPage />} />
             <Route path="/order-submitted" element={<OrderSubmittedPage />} />
             <Route path="/track-order" element={<TrackOrderPage />} />
+            <Route path="/download-app" element={<DownloadAppPage />} />
           </Routes>
         </main>
         <Footer />

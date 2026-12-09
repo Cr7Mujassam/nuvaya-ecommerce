@@ -4,7 +4,7 @@ import { downloadOrderBillPdf } from '../../utils/orderBillPdf';
 import { printFabricBarcodeTag, printBulkBarcodeTagSheet } from '../../utils/barcodeTag';
 import {
   Plus, Trash2, Upload, Package, ShoppingBag, Settings,
-  LayoutDashboard, Layers, LogOut, Sparkles, AlertTriangle, CheckCircle2, ExternalLink, Pencil, X, Star, BadgeCheck, MessageSquareReply, Wallet
+  LayoutDashboard, Layers, LogOut, Sparkles, Download, AlertTriangle, CheckCircle2, ExternalLink, Pencil, X, Star, BadgeCheck, MessageSquareReply, Wallet
 } from 'lucide-react';
 import axiosClient, { FALLBACK_IMAGE, resolveAssetUrl } from '../../api/axiosClient';
 import HijabStudioTab from '../../components/admin/HijabStudioTab';
@@ -779,7 +779,22 @@ export default function AdminDashboardPage() {
           </div>
 
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <a href="/" target="_blank" rel="noreferrer" style={goldGhostBtn}>
+            <button
+              type="button"
+              onClick={async () => {
+                const p = window.__adminDeferredPrompt;
+                if (p) {
+                  await p.prompt();
+                  window.__adminDeferredPrompt = null;
+                } else {
+                  alert('To install NuVaya Admin App: tap your browser menu (⋮ or Share) and select "Install App" or "Add to Home Screen".');
+                }
+              }}
+              style={goldGhostBtn}
+            >
+              <Download size={15} /> Install Admin App
+            </button>
+            <a href="https://nuvaya.co.in" target="_blank" rel="noreferrer" style={goldGhostBtn}>
               <ExternalLink size={15} /> Live Store
             </a>
             <button onClick={openNewProductForm} style={goldSolidBtn}>

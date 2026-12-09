@@ -5,12 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="theme-color" content="#2C141F" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="NuVaya Admin" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/png" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
     <title>NuVaya Admin Portal</title>
-    <script type="module" crossorigin src="/assets/index-M5eEMbRG.js"></script>
+    <script type="module" crossorigin src="/assets/index-LndE4B9u.js"></script>
     <link rel="stylesheet" crossorigin href="/assets/index-TojW8psV.css">
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      window.__adminDeferredPrompt = null;
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        window.__adminDeferredPrompt = e;
+        window.dispatchEvent(new Event('nuvaya:admin-install-ready'));
+      });
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('/sw.js').catch(function () {});
+        });
+      }
+    </script>
   </body>
 </html>
