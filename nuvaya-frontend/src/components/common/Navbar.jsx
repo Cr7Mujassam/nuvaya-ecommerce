@@ -63,14 +63,15 @@ export default function Navbar() {
       )}
 
       {/* Tier 1: Brand Wordmark + Search Bar + Action Icons (never collides with nav links) */}
-      <div style={{
+      <div className="nav-header-row" style={{
         maxWidth: 1280,
         margin: '0 auto',
         padding: '12px 24px',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        gap: 20
+        gap: 16,
+        width: '100%'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
           <button className="nav-mobile-btn" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle Menu">
@@ -79,6 +80,7 @@ export default function Navbar() {
 
           <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
             <img
+              className="nav-brand-logo"
               src="/nuvaya-logo.png?v=winter2"
               alt="NuVaya Winter Emblem"
               style={{
@@ -92,7 +94,7 @@ export default function Navbar() {
               }}
             />
             <span style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-              <span className="crest-font" style={{ fontSize: '1.55rem', fontWeight: 600, letterSpacing: '0.22em', color: 'var(--brand-plum)', lineHeight: 1 }}>
+              <span className="crest-font nav-brand-crest" style={{ fontSize: '1.5rem', fontWeight: 600, letterSpacing: '0.22em', color: 'var(--brand-plum)', lineHeight: 1 }}>
                 NUVAYA
               </span>
               <span style={{ fontSize: '0.54rem', letterSpacing: '0.28em', color: 'var(--brand-gold-dark)', fontWeight: 700, textTransform: 'uppercase', marginTop: 4 }}>
@@ -116,7 +118,7 @@ export default function Navbar() {
           />
         </form>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexShrink: 0 }}>
+        <div className="nav-action-group" style={{ display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
           <Link to="/wishlist" title="My Wishlist" aria-label="My Wishlist" style={{ position: 'relative', color: 'var(--brand-plum)', display: 'inline-flex', padding: 6 }}>
             <Heart size={20} strokeWidth={1.8} fill={wishlistCount > 0 ? '#9E2A2B' : 'transparent'} color={wishlistCount > 0 ? '#9E2A2B' : 'var(--brand-plum)'} />
             {wishlistCount > 0 && (
@@ -140,6 +142,7 @@ export default function Navbar() {
             )}
           </Link>
           <Link
+            className="nav-app-pill"
             to="/download-app"
             title="Download NuVaya App"
             style={{
@@ -159,7 +162,7 @@ export default function Navbar() {
           >
             <Download size={13} /> App
           </Link>
-          <button onClick={() => setDrawerOpen(true)} aria-label="Shopping Bag" style={{ position: 'relative', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--brand-plum)', display: 'inline-flex', padding: 6 }}>
+          <button type="button" onClick={() => setDrawerOpen(true)} aria-label="Shopping Bag" style={{ position: 'relative', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--brand-plum)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: 6, flexShrink: 0 }}>
             <ShoppingBag size={21} strokeWidth={1.8} />
             {totalCount > 0 && (
               <span style={{

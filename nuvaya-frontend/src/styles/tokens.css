@@ -188,6 +188,26 @@ a { color: inherit; text-decoration: none; }
 }
 
 @media (max-width: 768px) {
+  .nav-header-row {
+    padding: 10px 12px !important;
+    gap: 8px !important;
+  }
+  .nav-brand-crest {
+    font-size: 1.22rem !important;
+    letter-spacing: 0.14em !important;
+  }
+  .nav-brand-logo {
+    width: 32px !important;
+    height: 32px !important;
+  }
+  .nav-action-group {
+    gap: 6px !important;
+  }
+  .nav-app-pill {
+    padding: 5px 8px !important;
+    font-size: 0.66rem !important;
+  }
+
   .two-col-responsive {
     grid-template-columns: 1fr;
     gap: 24px;
