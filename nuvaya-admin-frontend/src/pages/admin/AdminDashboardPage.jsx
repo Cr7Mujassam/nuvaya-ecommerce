@@ -4,7 +4,7 @@ import { downloadOrderBillPdf } from '../../utils/orderBillPdf';
 import { printFabricBarcodeTag, printBulkBarcodeTagSheet } from '../../utils/barcodeTag';
 import {
   Plus, Trash2, Upload, Package, ShoppingBag, Settings,
-  LayoutDashboard, Layers, LogOut, Sparkles, Download, AlertTriangle, CheckCircle2, ExternalLink, Pencil, X, Star, BadgeCheck, MessageSquareReply, Wallet
+  LayoutDashboard, Layers, LogOut, Sparkles, Download, AlertTriangle, CheckCircle2, ExternalLink, Pencil, X, Star, BadgeCheck, MessageSquareReply, Wallet, Users
 } from 'lucide-react';
 import axiosClient, { FALLBACK_IMAGE, resolveAssetUrl } from '../../api/axiosClient';
 import HijabStudioTab from '../../components/admin/HijabStudioTab';
@@ -37,6 +37,7 @@ const emptyProductForm = {
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState(null);
   const [registeredCustomers, setRegisteredCustomers] = useState([]);
+  const [customerSearch, setCustomerSearch] = useState('');
   const [analytics, setAnalytics] = useState({ todayRequests: 0, uniqueVisitorsToday: 0, last7DaysRequests: 0, totalRequests: 0, appInstallsTotal: 0, appInstallsToday: 0, androidInstalls: 0, iosInstalls: 0, topPages: [], recentRequests: [] });
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -837,6 +838,7 @@ export default function AdminDashboardPage() {
             { id: 'products', label: `Catalog (${products.length})`, icon: Package },
             { id: 'categories', label: `Categories (${categories.length})`, icon: Layers },
             { id: 'orders', label: `WhatsApp Orders (${orders.length})`, icon: ShoppingBag },
+            { id: 'customers', label: `Customers (${stats?.totalCustomers ?? registeredCustomers.length})`, icon: Users },
             { id: 'reviews', label: `Reviews (${reviews.length})`, icon: Star },
             { id: 'expenses', label: `Invest & Expenses (${ledgerEntries.length})`, icon: Wallet },
             { id: 'studio', label: 'Hijab Studio', icon: Sparkles },
@@ -899,60 +901,8 @@ export default function AdminDashboardPage() {
             </div>
 
             
-            <div style={{ background: "#fff", padding: 22, borderRadius: 16, border: "1px solid var(--border-sand)", marginTop: 22 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14, flexWrap: "wrap", gap: 8 }}>
-                <div>
-                  <h3 style={{ margin: 0, color: "var(--brand-plum)", fontSize: "1.15rem" }}>
-                    Registered Customer Accounts ({stats.totalCustomers ?? registeredCustomers.length})
-                  </h3>
-                  <div style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>
-                    Customers signed up via Google Sign-In on nuvaya.co.in
-                  </div>
-                </div>
-              </div>
-              {registeredCustomers.length === 0 ? (
-                <div style={{ fontSize: "0.86rem", color: "var(--text-muted)", padding: "12px 0" }}>
-                  No customer accounts created yet.
-                </div>
-              ) : (
-                <div style={{ overflowX: "auto" }}>
-                  <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.84rem" }}>
-                    <thead>
-                      <tr style={{ textAlign: "left", borderBottom: "1px solid var(--border-sand)", color: "var(--text-muted)", fontSize: "0.75rem", textTransform: "uppercase" }}>
-                        <th style={{ padding: "8px 10px" }}>Name</th>
-                        <th style={{ padding: "8px 10px" }}>Email</th>
-                        <th style={{ padding: "8px 10px" }}>Mobile</th>
-                        <th style={{ padding: "8px 10px" }}>Login Type</th>
-                        <th style={{ padding: "8px 10px" }}>Addresses</th>
-                        <th style={{ padding: "8px 10px" }}>Wishlist</th>
-                        <th style={{ padding: "8px 10px" }}>Joined</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {registeredCustomers.map((c) => (
-                        <tr key={c.id} style={{ borderBottom: "1px solid var(--border-sand)" }}>
-                          <td style={{ padding: "9px 10px", fontWeight: 700, color: "var(--brand-plum)" }}>{c.fullName}</td>
-                          <td style={{ padding: "9px 10px" }}>{c.email}</td>
-                          <td style={{ padding: "9px 10px" }}>{c.mobile || "—"}</td>
-                          <td style={{ padding: "9px 10px" }}>
-                            <span style={{ padding: "2px 8px", borderRadius: 999, fontSize: "0.72rem", fontWeight: 700, background: c.hasPassword ? "#E8F5E9" : "#FAF5EC", color: c.hasPassword ? "#1E6B43" : "var(--brand-gold-dark)" }}>
-                              {c.hasPassword ? "Google + Password" : "Google Only"}
-                            </span>
-                          </td>
-                          <td style={{ padding: "9px 10px" }}>{c.savedAddressesCount ?? 0}</td>
-                          <td style={{ padding: "9px 10px" }}>{c.wishlistCount ?? 0}</td>
-                          <td style={{ padding: "9px 10px", color: "var(--text-muted)", fontSize: "0.78rem" }}>
-                            {c.createdAt ? new Date(c.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—"}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 20, marginTop: 22 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 20 }}>
               <div style={{ background: "#fff", padding: 22, borderRadius: 16, border: "1px solid var(--border-sand)" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
                   <h3 style={{ margin: 0, color: "var(--brand-plum)", fontSize: "1.1rem" }}>Top Visited Pages (7 Days)</h3>
@@ -1569,6 +1519,218 @@ export default function AdminDashboardPage() {
             </div>
           </div>
         )}
+
+        
+        {tab === 'customers' && (() => {
+          const totalCount = stats?.totalCustomers ?? registeredCustomers.length;
+          const passwordCount = registeredCustomers.filter((c) => c.hasPassword).length;
+          const googleOnlyCount = Math.max(0, registeredCustomers.length - passwordCount);
+          const withAddressCount = registeredCustomers.filter((c) => (c.savedAddressesCount ?? 0) > 0).length;
+
+          const todayKey = new Date().toISOString().slice(0, 10);
+          const loggedInTodayCount = registeredCustomers.filter((c) => (c.lastLoginAt || '').slice(0, 10) === todayKey).length;
+          const signedUpTodayCount = registeredCustomers.filter((c) => (c.createdAt || '').slice(0, 10) === todayKey).length;
+
+          // Build last 14 days series for Account Creations & Daily Logins
+          const days14 = Array.from({ length: 14 }, (_, idx) => {
+            const d = new Date();
+            d.setDate(d.getDate() - (13 - idx));
+            const key = d.toISOString().slice(0, 10);
+            const shortLabel = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+            const signups = registeredCustomers.filter((c) => (c.createdAt || '').slice(0, 10) === key).length;
+            const logins = registeredCustomers.filter((c) => (c.lastLoginAt || '').slice(0, 10) === key).length;
+            return { key, shortLabel, signups, logins };
+          });
+
+          const maxSignup = Math.max(1, ...days14.map((d) => d.signups));
+          const maxLogin = Math.max(1, ...days14.map((d) => d.logins));
+          const passwordPct = registeredCustomers.length > 0 ? Math.round((passwordCount / registeredCustomers.length) * 100) : 0;
+
+          const q = customerSearch.trim().toLowerCase();
+          const filteredCustomers = q
+            ? registeredCustomers.filter((c) =>
+                (c.fullName || '').toLowerCase().includes(q) ||
+                (c.email || '').toLowerCase().includes(q) ||
+                (c.mobile || '').toLowerCase().includes(q)
+              )
+            : registeredCustomers;
+
+          return (
+            <div style={{ display: 'grid', gap: 22 }}>
+              {/* Top KPI Cards */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 16 }}>
+                {[
+                  { label: 'Total Accounts Created', value: totalCount, sub: `+${signedUpTodayCount} created today`, accent: '#2C141F' },
+                  { label: 'Active Logins Today', value: loggedInTodayCount, sub: 'Customers signed in today', accent: '#1B4965' },
+                  { label: 'Password Enabled', value: passwordCount, sub: `${googleOnlyCount} Google-only • ${passwordPct}% with password`, accent: '#1E6F50' },
+                  { label: 'Saved Addresses', value: withAddressCount, sub: 'Customers with delivery address saved', accent: '#9E7B43' },
+                ].map((kpi) => (
+                  <div key={kpi.label} style={{ background: '#fff', padding: 20, borderRadius: 16, border: '1px solid var(--border-sand)', position: 'relative', overflow: 'hidden' }}>
+                    <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 4, background: kpi.accent }} />
+                    <div style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: 6 }}>{kpi.label}</div>
+                    <div style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--brand-plum)' }}>{kpi.value}</div>
+                    <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: 4 }}>{kpi.sub}</div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Visual Charts Grid */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 20 }}>
+                {/* Chart 1: Daily New Account Signups (14 Days) */}
+                <div style={{ background: '#fff', padding: 22, borderRadius: 16, border: '1px solid var(--border-sand)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+                    <div>
+                      <h3 style={{ margin: 0, fontSize: '1.08rem', color: 'var(--brand-plum)' }}>New Accounts Created (Last 14 Days)</h3>
+                      <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>Daily customer registrations via Google Sign-In</div>
+                    </div>
+                    <span style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--brand-gold-dark)', background: '#FAF5EC', padding: '4px 10px', borderRadius: 999 }}>
+                      {totalCount} Total
+                    </span>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(14, 1fr)', gap: 6, alignItems: 'end', height: 150, padding: '14px 8px 6px', background: '#FCF9F3', borderRadius: 12, border: '1px solid var(--border-sand)' }}>
+                    {days14.map((d) => {
+                      const barH = d.signups > 0 ? Math.max(18, Math.round((d.signups / maxSignup) * 105)) : 6;
+                      return (
+                        <div key={d.key} title={`${d.shortLabel}: ${d.signups} new account(s)`} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+                          <span style={{ fontSize: '0.68rem', fontWeight: 700, color: d.signups > 0 ? 'var(--brand-plum)' : 'transparent' }}>
+                            {d.signups}
+                          </span>
+                          <div
+                            style={{
+                              width: '100%',
+                              maxWidth: 18,
+                              height: barH,
+                              borderRadius: '6px 6px 2px 2px',
+                              background: d.signups > 0 ? 'linear-gradient(180deg, var(--brand-gold) 0%, var(--brand-plum) 100%)' : '#E7DEC9',
+                              transition: 'height 0.25s ease',
+                            }}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: 6, padding: '0 4px' }}>
+                    <span>{days14[0]?.shortLabel}</span>
+                    <span>{days14[6]?.shortLabel}</span>
+                    <span>{days14[13]?.shortLabel}</span>
+                  </div>
+                </div>
+
+                {/* Chart 2: Daily Customer Logins + Auth Breakdown */}
+                <div style={{ background: '#fff', padding: 22, borderRadius: 16, border: '1px solid var(--border-sand)', display: 'grid', gap: 16 }}>
+                  <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                      <div>
+                        <h3 style={{ margin: 0, fontSize: '1.08rem', color: 'var(--brand-plum)' }}>Daily Customer Logins (Last 14 Days)</h3>
+                        <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>Active customer sign-ins by date</div>
+                      </div>
+                      <span style={{ fontSize: '0.76rem', fontWeight: 700, color: '#1B4965', background: '#EEF6FA', padding: '4px 10px', borderRadius: 999 }}>
+                        {loggedInTodayCount} Today
+                      </span>
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(14, 1fr)', gap: 6, alignItems: 'end', height: 112, padding: '12px 8px 6px', background: '#F7FAFC', borderRadius: 12, border: '1px solid #DCE7EE' }}>
+                      {days14.map((d) => {
+                        const barH = d.logins > 0 ? Math.max(16, Math.round((d.logins / maxLogin) * 76)) : 6;
+                        return (
+                          <div key={d.key} title={`${d.shortLabel}: ${d.logins} customer login(s)`} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+                            <span style={{ fontSize: '0.68rem', fontWeight: 700, color: d.logins > 0 ? '#1B4965' : 'transparent' }}>
+                              {d.logins}
+                            </span>
+                            <div
+                              style={{
+                                width: '100%',
+                                maxWidth: 18,
+                                height: barH,
+                                borderRadius: '6px 6px 2px 2px',
+                                background: d.logins > 0 ? '#1B4965' : '#D9E4EC',
+                              }}
+                            />
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Login Method Split Bar */}
+                  <div style={{ paddingTop: 4 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', fontWeight: 700, marginBottom: 6 }}>
+                      <span style={{ color: '#1E6F50' }}>Google + Password ({passwordCount})</span>
+                      <span style={{ color: 'var(--brand-gold-dark)' }}>Google Only ({googleOnlyCount})</span>
+                    </div>
+                    <div style={{ height: 10, borderRadius: 999, background: '#F3EAD9', overflow: 'hidden', display: 'flex' }}>
+                      <div style={{ width: `${passwordPct}%`, background: '#1E6F50', transition: 'width 0.3s ease' }} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Searchable Customer Accounts Table */}
+              <div style={{ background: '#fff', padding: 22, borderRadius: 16, border: '1px solid var(--border-sand)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
+                  <div>
+                    <h3 style={{ margin: 0, color: 'var(--brand-plum)', fontSize: '1.2rem' }}>
+                      Customer Directory ({filteredCustomers.length})
+                    </h3>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                      Complete list of registered customers, login method, saved addresses, and activity
+                    </div>
+                  </div>
+                  <input
+                    value={customerSearch}
+                    onChange={(e) => setCustomerSearch(e.target.value)}
+                    placeholder="Search by name, email, or mobile..."
+                    style={{ padding: '9px 14px', borderRadius: 10, border: '1px solid var(--border-sand)', minWidth: 250, fontSize: '0.84rem' }}
+                  />
+                </div>
+
+                {filteredCustomers.length === 0 ? (
+                  <div style={{ fontSize: '0.88rem', color: 'var(--text-muted)', padding: '18px 0', textAlign: 'center' }}>
+                    {registeredCustomers.length === 0 ? 'No customer accounts created yet.' : 'No customers match your search.'}
+                  </div>
+                ) : (
+                  <div style={{ overflowX: 'auto' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
+                      <thead>
+                        <tr style={{ textAlign: 'left', borderBottom: '1px solid var(--border-sand)', color: 'var(--text-muted)', fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                          <th style={{ padding: '10px' }}>Customer Name</th>
+                          <th style={{ padding: '10px' }}>Email</th>
+                          <th style={{ padding: '10px' }}>Mobile</th>
+                          <th style={{ padding: '10px' }}>Login Method</th>
+                          <th style={{ padding: '10px' }}>Addresses</th>
+                          <th style={{ padding: '10px' }}>Wishlist</th>
+                          <th style={{ padding: '10px' }}>Created</th>
+                          <th style={{ padding: '10px' }}>Last Login</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredCustomers.map((c) => (
+                          <tr key={c.id} style={{ borderBottom: '1px solid var(--border-sand)' }}>
+                            <td style={{ padding: '11px 10px', fontWeight: 700, color: 'var(--brand-plum)' }}>{c.fullName}</td>
+                            <td style={{ padding: '11px 10px' }}>{c.email}</td>
+                            <td style={{ padding: '11px 10px' }}>{c.mobile || '—'}</td>
+                            <td style={{ padding: '11px 10px' }}>
+                              <span style={{ padding: '3px 9px', borderRadius: 999, fontSize: '0.72rem', fontWeight: 700, background: c.hasPassword ? '#E8F5E9' : '#FAF5EC', color: c.hasPassword ? '#1E6F50' : 'var(--brand-gold-dark)' }}>
+                                {c.hasPassword ? 'Google + Password' : 'Google Only'}
+                              </span>
+                            </td>
+                            <td style={{ padding: '11px 10px' }}>{c.savedAddressesCount ?? 0}</td>
+                            <td style={{ padding: '11px 10px' }}>{c.wishlistCount ?? 0}</td>
+                            <td style={{ padding: '11px 10px', color: 'var(--text-muted)', fontSize: '0.78rem' }}>
+                              {c.createdAt ? new Date(c.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
+                            </td>
+                            <td style={{ padding: '11px 10px', color: 'var(--text-muted)', fontSize: '0.78rem' }}>
+                              {c.lastLoginAt ? new Date(c.lastLoginAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })()}
 
         {tab === 'categories' && (
           <div style={{ display: 'grid', gap: 24 }}>
