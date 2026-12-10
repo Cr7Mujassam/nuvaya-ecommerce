@@ -27,6 +27,9 @@ public class Customer {
     @Column(length = 600)
     private String avatarUrl;
 
+    @Column(length = 255)
+    private String passwordHash;
+
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "customer_wishlist_items", joinColumns = @JoinColumn(name = "customer_id"))
     @Column(name = "product_id")

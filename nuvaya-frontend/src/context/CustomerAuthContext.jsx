@@ -78,6 +78,54 @@ export function CustomerAuthProvider({ children }) {
     }
   };
 
+
+  const loginWithPassword = async (email, password) => {
+    setAuthLoading(true);
+    try {
+      let localWishlist = [];
+      try {
+        const raw = localStorage.getItem('nuvaya_wishlist_ids');
+        localWishlist = raw ? JSON.parse(raw) : [];
+      } catch {}
+      const { data } = await axiosClient.post('/customer/auth/login', {
+        email,
+        password,
+        wishlistIds: localWishlist,
+      });
+      persistCustomer(data.customer, data.token);
+      if (Array.isArray(data.customer?.wishlistProductIds)) {
+        localStorage.setItem('nuvaya_wishlist_ids', JSON.stringify(data.customer.wishlistProductIds));
+        window.dispatchEvent(new CustomEvent('nuvaya:wishlist-updated', { detail: data.customer.wishlistProductIds }));
+      }
+      return data.customer;
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const savePassword = async (newPassword, fullName) => {
+    const { data } = await axiosClient.post('/customer/auth/set-password', {
+      newPassword,
+      fullName,
+    });
+    persistCustomer(data, null);
+    return data;
+  };
+
+  const resetPasswordWithGoogle = async (credential, newPassword) => {
+    setAuthLoading(true);
+    try {
+      const { data } = await axiosClient.post('/customer/auth/reset-password-google', {
+        credential,
+        newPassword,
+      });
+      persistCustomer(data.customer, data.token);
+      return data.customer;
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
   const updateProfile = async (payload) => {
     const { data } = await axiosClient.put('/customer/me', payload);
     persistCustomer(data, null);
@@ -112,6 +160,9 @@ export function CustomerAuthProvider({ children }) {
         googleClientId,
         authLoading,
         authenticateWithGoogleCredential,
+        loginWithPassword,
+        savePassword,
+        resetPasswordWithGoogle,
         refreshProfile,
         updateProfile,
         addAddress,

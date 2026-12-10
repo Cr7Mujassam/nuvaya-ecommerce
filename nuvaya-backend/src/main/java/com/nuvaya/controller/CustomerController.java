@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
@@ -29,6 +30,7 @@ public class CustomerController {
     private final OrderRepository orderRepository;
     private final OrderMapper orderMapper;
     private final JwtService jwtService;
+    private final PasswordEncoder passwordEncoder;
 
     @Value("${nuvaya.google.client-id:}")
     private String googleClientId;
@@ -252,6 +254,7 @@ public class CustomerController {
         m.put("fullName", c.getFullName());
         m.put("mobile", c.getMobile() != null ? c.getMobile() : "");
         m.put("avatarUrl", c.getAvatarUrl() != null ? c.getAvatarUrl() : "");
+        m.put("hasPassword", c.getPasswordHash() != null && !c.getPasswordHash().isBlank());
         m.put("wishlistProductIds", c.getWishlistProductIds() != null ? c.getWishlistProductIds() : List.of());
         m.put("addresses", c.getAddresses() != null ? c.getAddresses() : List.of());
         return m;
@@ -266,5 +269,97 @@ public class CustomerController {
     private String strOrDefault(Object val, String def) {
         String s = val != null ? String.valueOf(val).trim() : "";
         return s.isEmpty() ? def : s;
+    }
+
+    private Map<String, Object> verifyGoogleIdToken(String idToken) {
+        if (idToken == null || idToken.trim().isEmpty()) {
+            throw new BusinessValidationException("Google credential token is required.");
+        }
+        Map<String, Object> tokenInfo;
+        try {
+            String url = "https://oauth2.googleapis.com/tokeninfo?id_token=" + URLEncoder.encode(idToken.trim(), StandardCharsets.UTF_8);
+            @SuppressWarnings("unchecked")
+            Map<String, Object> res = new RestTemplate().getForObject(url, Map.class);
+            tokenInfo = res;
+        } catch (Exception e) {
+            throw new BusinessValidationException("Google verification failed. Please try again.");
+        }
+        if (tokenInfo == null || tokenInfo.get("sub") == null || tokenInfo.get("email") == null) {
+            throw new BusinessValidationException("Invalid Google account response.");
+        }
+        String configuredAud = googleClientId != null ? googleClientId.trim() : "";
+        String tokenAud = String.valueOf(tokenInfo.getOrDefault("aud", ""));
+        if (!configuredAud.isEmpty() && !configuredAud.equals(tokenAud)) {
+            throw new BusinessValidationException("Google client ID mismatch.");
+        }
+        return tokenInfo;
+    }
+
+    @PostMapping("/auth/login")
+    @Transactional
+    public ResponseEntity<?> loginWithPassword(@RequestBody Map<String, Object> body) {
+        String email = body.get("email") != null ? String.valueOf(body.get("email")).trim().toLowerCase(Locale.ROOT) : "";
+        String password = body.get("password") != null ? String.valueOf(body.get("password")) : "";
+        if (email.isEmpty() || password.isEmpty()) {
+            throw new BusinessValidationException("Email and password are required.");
+        }
+        Customer customer = customerRepository.findByEmailIgnoreCase(email)
+                .orElseThrow(() -> new BusinessValidationException("No account found with this email. Please sign in with Google first."));
+        if (customer.getPasswordHash() == null || customer.getPasswordHash().isBlank()) {
+            throw new BusinessValidationException("Password not set yet. Please sign in with Google once to create your password.");
+        }
+        if (!passwordEncoder.matches(password, customer.getPasswordHash())) {
+            throw new BusinessValidationException("Incorrect password. Try again or use Forgot Password via Google.");
+        }
+        if (body.get("wishlistIds") instanceof List<?> rawIds) {
+            Set<Long> merged = new LinkedHashSet<>(customer.getWishlistProductIds());
+            for (Object item : rawIds) {
+                if (item != null) {
+                    try { merged.add(Long.parseLong(String.valueOf(item))); } catch (NumberFormatException ignored) {}
+                }
+            }
+            customer.setWishlistProductIds(new ArrayList<>(merged));
+        }
+        customer.setLastLoginAt(LocalDateTime.now());
+        Customer saved = customerRepository.save(customer);
+        String jwt = jwtService.generateToken("customer:" + saved.getId(), "CUSTOMER");
+        return ResponseEntity.ok(Map.of("token", jwt, "customer", toCustomerMap(saved)));
+    }
+
+    @PostMapping("/auth/set-password")
+    @Transactional
+    public ResponseEntity<?> setPassword(Authentication auth, @RequestBody Map<String, Object> body) {
+        Customer c = requireCustomer(auth);
+        String newPassword = body.get("newPassword") != null ? String.valueOf(body.get("newPassword")).trim() : "";
+        if (newPassword.length() < 6) {
+            throw new BusinessValidationException("Password must be at least 6 characters.");
+        }
+        if (body.get("fullName") != null && !String.valueOf(body.get("fullName")).trim().isEmpty()) {
+            c.setFullName(String.valueOf(body.get("fullName")).trim());
+        }
+        c.setPasswordHash(passwordEncoder.encode(newPassword));
+        Customer saved = customerRepository.save(c);
+        return ResponseEntity.ok(toCustomerMap(saved));
+    }
+
+    @PostMapping("/auth/reset-password-google")
+    @Transactional
+    public ResponseEntity<?> resetPasswordWithGoogle(@RequestBody Map<String, Object> body) {
+        String credential = body.get("credential") != null ? String.valueOf(body.get("credential")).trim() : "";
+        String newPassword = body.get("newPassword") != null ? String.valueOf(body.get("newPassword")).trim() : "";
+        if (newPassword.length() < 6) {
+            throw new BusinessValidationException("New password must be at least 6 characters.");
+        }
+        Map<String, Object> tokenInfo = verifyGoogleIdToken(credential);
+        String sub = String.valueOf(tokenInfo.get("sub"));
+        String email = String.valueOf(tokenInfo.get("email")).trim().toLowerCase(Locale.ROOT);
+        Customer customer = customerRepository.findByGoogleSub(sub)
+                .or(() -> customerRepository.findByEmailIgnoreCase(email))
+                .orElseThrow(() -> new BusinessValidationException("No account found for this Google email. Please sign in with Google first."));
+        customer.setPasswordHash(passwordEncoder.encode(newPassword));
+        customer.setLastLoginAt(LocalDateTime.now());
+        Customer saved = customerRepository.save(customer);
+        String jwt = jwtService.generateToken("customer:" + saved.getId(), "CUSTOMER");
+        return ResponseEntity.ok(Map.of("token", jwt, "customer", toCustomerMap(saved)));
     }
 }
