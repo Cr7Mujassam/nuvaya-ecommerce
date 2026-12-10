@@ -41,6 +41,7 @@ export default function AdminDashboardPage() {
   const [categories, setCategories] = useState([]);
   const [newCatForm, setNewCatForm] = useState({ name: '', parentCategoryId: '', description: '' });
   const [savingCat, setSavingCat] = useState(false);
+  const [catPriceDrafts, setCatPriceDrafts] = useState({});
   const [orders, setOrders] = useState([]);
   const [orderSearch, setOrderSearch] = useState('');
   const [orderStatusFilter, setOrderStatusFilter] = useState('ALL');
