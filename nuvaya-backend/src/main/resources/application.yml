@@ -56,3 +56,5 @@ nuvaya:
     default-password: ${ADMIN_PASSWORD:Nuvaya@2026!}
   store:
     default-whatsapp: ${WHATSAPP_NUMBER:919000000000}
+  google:
+    client-id: ${GOOGLE_CLIENT_ID:}

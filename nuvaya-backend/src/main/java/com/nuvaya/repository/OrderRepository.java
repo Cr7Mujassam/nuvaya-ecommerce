@@ -14,4 +14,9 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     List<Order> findTop8ByOrderByCreatedAtDesc();
     long countByStatus(OrderStatus status);
     Optional<Order> findByOrderReferenceIgnoreCase(String orderReference);
+
+    @org.springframework.data.jpa.repository.Query("SELECT o FROM Order o WHERE o.customerId = :customerId OR (:email IS NOT NULL AND LOWER(o.customerEmail) = LOWER(:email)) OR (:mobile IS NOT NULL AND o.customerMobile = :mobile) ORDER BY o.createdAt DESC")
+    List<Order> findCustomerOrders(@org.springframework.data.repository.query.Param("customerId") Long customerId,
+                                   @org.springframework.data.repository.query.Param("email") String email,
+                                   @org.springframework.data.repository.query.Param("mobile") String mobile);
 }

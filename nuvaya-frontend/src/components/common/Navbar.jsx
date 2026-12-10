@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ShoppingBag, Search, Download, Menu, X, ChevronDown, Heart } from 'lucide-react';
+import { ShoppingBag, Search, Download, Menu, X, ChevronDown, Heart, User } from 'lucide-react';
+import { useCustomerAuth } from '../../context/CustomerAuthContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { useCart } from '../../context/CartContext';
 import { useAppInstallState } from '../../hooks/useAppInstallState';
@@ -9,6 +10,7 @@ import axiosClient from '../../api/axiosClient';
 export default function Navbar() {
   const { items, storeSettings, setDrawerOpen } = useCart();
   const { wishlistCount } = useWishlist();
+  const { customer, isSignedIn } = useCustomerAuth();
   const { isInstalled } = useAppInstallState();
   const [search, setSearch] = useState('');
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -121,6 +123,31 @@ export default function Navbar() {
         </form>
 
         <div className="nav-action-group" style={{ display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
+          <Link
+            to="/account"
+            title={isSignedIn ? `${customer?.fullName} — My Account` : 'Sign In / My Account'}
+            aria-label="My Account"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '5px 10px',
+              borderRadius: 999,
+              border: '1px solid rgba(198,161,99,0.5)',
+              background: isSignedIn ? '#FAF5EC' : 'transparent',
+              color: 'var(--brand-plum)',
+              fontSize: '0.74rem',
+              fontWeight: 700,
+              whiteSpace: 'nowrap'
+            }}
+          >
+            {isSignedIn && customer?.avatarUrl ? (
+              <img src={customer.avatarUrl} alt={customer.fullName} referrerPolicy="no-referrer" style={{ width: 20, height: 20, borderRadius: '50%', objectFit: 'cover' }} />
+            ) : (
+              <User size={16} strokeWidth={1.9} />
+            )}
+            <span>{isSignedIn ? (customer?.fullName?.split(' ')[0] || 'Account') : 'Sign In'}</span>
+          </Link>
           <Link to="/wishlist" title="My Wishlist" aria-label="My Wishlist" style={{ position: 'relative', color: 'var(--brand-plum)', display: 'inline-flex', padding: 6 }}>
             <Heart size={20} strokeWidth={1.8} fill={wishlistCount > 0 ? '#9E2A2B' : 'transparent'} color={wishlistCount > 0 ? '#9E2A2B' : 'var(--brand-plum)'} />
             {wishlistCount > 0 && (
@@ -465,6 +492,7 @@ export default function Navbar() {
           <Link to="/shop?category=new-arrivals" onClick={() => setMobileMenu(false)}>New Arrivals</Link>
           <Link to="/shop?category=best-sellers" onClick={() => setMobileMenu(false)}>Bundles (Pack of 3 & 5)</Link>
           <Link to="/track-order" onClick={() => setMobileMenu(false)}>Track Order</Link>
+          <Link to="/account" onClick={() => setMobileMenu(false)}>{isSignedIn ? `My Account (${customer?.fullName?.split(" ")[0] || "Profile"})` : "Sign In with Google"}</Link>
           <Link to="/wishlist" onClick={() => setMobileMenu(false)}>My Wishlist ({wishlistCount})</Link>
           <Link to="/download-app" onClick={() => setMobileMenu(false)} style={{ color: 'var(--brand-gold-dark)' }}>Download Mobile App</Link>
         </div>

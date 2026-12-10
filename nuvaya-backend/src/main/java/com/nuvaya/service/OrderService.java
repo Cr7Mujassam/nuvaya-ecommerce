@@ -57,6 +57,7 @@ public class OrderService {
 
         Order order = Order.builder()
                 .orderReference(OrderReferenceGenerator.generate())
+                .customerId(resolveAuthenticatedCustomerId())
                 .customerName(request.getCustomerName().trim())
                 .customerMobile(request.getCustomerMobile().trim())
                 .customerEmail(request.getCustomerEmail() != null && !request.getCustomerEmail().isBlank() ? request.getCustomerEmail().trim() : null)
@@ -282,5 +283,15 @@ public class OrderService {
         Order o = orderRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + id));
         orderRepository.delete(o);
+    }
+
+    private Long resolveAuthenticatedCustomerId() {
+        try {
+            var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+            if (auth != null && auth.getPrincipal() instanceof String principal && principal.startsWith("customer:")) {
+                return Long.parseLong(principal.substring("customer:".length()));
+            }
+        } catch (Exception ignored) {}
+        return null;
     }
 }

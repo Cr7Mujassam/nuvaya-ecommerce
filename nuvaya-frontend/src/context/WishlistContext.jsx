@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import axiosClient from '../api/axiosClient';
 
 const WishlistContext = createContext(null);
 const STORAGE_KEY = 'nuvaya_wishlist_ids';
@@ -22,6 +23,16 @@ export function WishlistProvider({ children }) {
     }
   }, [wishlistIds]);
 
+  useEffect(() => {
+    const handler = (e) => {
+      if (Array.isArray(e.detail)) {
+        setWishlistIds(e.detail.map(Number));
+      }
+    };
+    window.addEventListener('nuvaya:wishlist-updated', handler);
+    return () => window.removeEventListener('nuvaya:wishlist-updated', handler);
+  }, []);
+
   const isWishlisted = (productId) => wishlistIds.includes(Number(productId));
 
   const toggleWishlist = (productId) => {
@@ -29,11 +40,22 @@ export function WishlistProvider({ children }) {
     setWishlistIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [id, ...prev]
     );
+    if (localStorage.getItem('nuvaya_customer_token')) {
+      axiosClient.post(`/customer/wishlist/toggle/${id}`).then(({ data }) => {
+        if (Array.isArray(data?.wishlistIds)) {
+          setWishlistIds(data.wishlistIds.map(Number));
+        }
+      }).catch(() => {});
+    }
   };
 
   const removeFromWishlist = (productId) => {
     const id = Number(productId);
-    setWishlistIds((prev) => prev.filter((item) => item !== id));
+    if (isWishlisted(id)) {
+      toggleWishlist(id);
+    } else {
+      setWishlistIds((prev) => prev.filter((item) => item !== id));
+    }
   };
 
   const clearWishlist = () => setWishlistIds([]);

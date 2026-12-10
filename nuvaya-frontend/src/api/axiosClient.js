@@ -16,6 +16,11 @@ const shouldShowLoader = (config) => {
 
 axiosClient.interceptors.request.use(
   (config) => {
+    const custToken = localStorage.getItem('nuvaya_customer_token');
+    if (custToken) {
+      config.headers = config.headers || {};
+      config.headers.Authorization = `Bearer ${custToken}`;
+    }
     if (shouldShowLoader(config)) {
       config._trackedLoading = true;
       setGlobalLoading(1);

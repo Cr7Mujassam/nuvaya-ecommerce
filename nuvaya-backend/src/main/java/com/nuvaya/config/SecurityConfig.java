@@ -32,7 +32,8 @@ public class SecurityConfig {
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/api/v1/health", "/error").permitAll()
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                .requestMatchers("/api/v1/admin/auth/login").permitAll()
+                .requestMatchers("/api/v1/admin/auth/login", "/api/v1/customer/auth/google", "/api/v1/customer/auth/config").permitAll()
+                .requestMatchers("/api/v1/customer/**").hasRole("CUSTOMER")
                 .requestMatchers("/api/v1/products/**", "/api/v1/reviews/**", "/api/v1/categories/**", "/api/v1/store/settings", "/api/v1/store/track").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/orders", "/api/v1/orders/*/payment/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/orders/track/**").permitAll()

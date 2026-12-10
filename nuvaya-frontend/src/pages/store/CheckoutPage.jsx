@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { CreditCard, Banknote, MessageCircle, ShieldCheck } from 'lucide-react';
 import axiosClient from '../../api/axiosClient';
 import { useCart } from '../../context/CartContext';
+import { useCustomerAuth } from '../../context/CustomerAuthContext';
+import GoogleSignInButton from '../../components/common/GoogleSignInButton';
 import { buildWhatsAppCheckoutUrl } from '../../utils/whatsappBuilder';
 import { trackMetaInitiateCheckout, trackMetaPurchase } from '../../utils/metaPixel';
 
@@ -29,6 +31,7 @@ const INDIAN_STATES = [
 
 export default function CheckoutPage() {
   const { items, subtotal, deliveryCharges, discounts, totalAmount, storeSettings, clearCart } = useCart();
+  const { customer, isSignedIn, defaultAddress } = useCustomerAuth();
   const navigate = useNavigate();
 
   const onlineEnabled = storeSettings?.onlinePaymentEnabled !== false;
@@ -69,6 +72,22 @@ export default function CheckoutPage() {
     }
   }, [paymentMethod, codEligible, onlineEnabled, whatsappEnabled]);
   const initiatedRef = useRef(false);
+  const prefilledRef = useRef(false);
+
+  useEffect(() => {
+    if (!isSignedIn || !customer || prefilledRef.current) return;
+    prefilledRef.current = true;
+    setForm((prev) => ({
+      ...prev,
+      customerName: prev.customerName || defaultAddress?.recipientName || customer.fullName || '',
+      customerMobile: prev.customerMobile || defaultAddress?.mobile || customer.mobile || '',
+      customerEmail: prev.customerEmail || customer.email || '',
+      deliveryAddress: prev.deliveryAddress || defaultAddress?.addressLine || '',
+      city: prev.city || defaultAddress?.city || '',
+      state: prev.state || defaultAddress?.state || '',
+      pinCode: prev.pinCode || defaultAddress?.pinCode || '',
+    }));
+  }, [isSignedIn, customer, defaultAddress]);
 
   useEffect(() => {
     if (items.length > 0 && !initiatedRef.current) {

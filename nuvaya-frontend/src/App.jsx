@@ -5,6 +5,8 @@ import axiosClient from './api/axiosClient';
 import { trackMetaPageView } from './utils/metaPixel';
 import { CartProvider } from './context/CartContext';
 import { WishlistProvider } from './context/WishlistContext';
+import { CustomerAuthProvider } from './context/CustomerAuthContext';
+import AccountPage from './pages/store/AccountPage';
 import WishlistPage from './pages/store/WishlistPage';
 import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
@@ -80,6 +82,7 @@ export default function App() {
       <ScrollToTop />
       <GlobalLoadingOverlay />
       <PageViewTracker />
+      <CustomerAuthProvider>
       <WishlistProvider>
       <CartProvider>
         <Navbar />
@@ -89,6 +92,7 @@ export default function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/shop" element={<ShopPage />} />
             <Route path="/wishlist" element={<WishlistPage />} />
+            <Route path="/account" element={<AccountPage />} />
             <Route path="/product/:id" element={<ProductDetailPage />} />
             <Route path="/checkout" element={<CheckoutPage />} />
             <Route path="/order-submitted" element={<OrderSubmittedPage />} />
@@ -103,6 +107,7 @@ export default function App() {
       <InstallAppBanner />
       </CartProvider>
     </WishlistProvider>
+    </CustomerAuthProvider>
     </BrowserRouter>
   );
 }

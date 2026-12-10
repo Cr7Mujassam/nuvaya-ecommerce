@@ -17,6 +17,8 @@ public class Order {
     private Long id;
     @Column(nullable = false, unique = true, length = 40)
     private String orderReference;
+    @Column
+    private Long customerId;
     @Column(nullable = false, length = 120)
     private String customerName;
     @Column(nullable = false, length = 20)
