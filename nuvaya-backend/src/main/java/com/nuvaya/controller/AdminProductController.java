@@ -29,10 +29,12 @@ public class AdminProductController {
     private final ProductCategoryRepository categoryRepository;
     private final ImageStorageService storageService;
     private final ProductColorRepository productColorRepository;
+    private final CustomerRepository customerRepository;
 
     @GetMapping("/dashboard")
     public ResponseEntity<Object> dashboard() {
         return ResponseEntity.ok(Map.of(
+                "totalCustomers", customerRepository.count(),
                 "totalProducts", productRepository.count(),
                 "activeProducts", productRepository.countByStatus(ProductStatus.ACTIVE),
                 "outOfStockProducts", productRepository.countByStockQuantityLessThanEqual(0),
@@ -41,6 +43,26 @@ public class AdminProductController {
                 "recentOrders", orderService.getRecentOrders(),
                 "recentProducts", productService.getAllAdminProducts(0, 5).getContent()
         ));
+    }
+
+    
+    @GetMapping("/customers")
+    public ResponseEntity<?> listCustomers() {
+        var customers = customerRepository.findAll(org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "createdAt"))
+                .stream()
+                .map(c -> Map.of(
+                        "id", c.getId(),
+                        "fullName", c.getFullName() != null ? c.getFullName() : "",
+                        "email", c.getEmail() != null ? c.getEmail() : "",
+                        "mobile", c.getMobile() != null ? c.getMobile() : "",
+                        "hasPassword", c.getPasswordHash() != null && !c.getPasswordHash().isBlank(),
+                        "savedAddressesCount", c.getAddresses() != null ? c.getAddresses().size() : 0,
+                        "wishlistCount", c.getWishlistProductIds() != null ? c.getWishlistProductIds().size() : 0,
+                        "createdAt", c.getCreatedAt() != null ? c.getCreatedAt().toString() : "",
+                        "lastLoginAt", c.getLastLoginAt() != null ? c.getLastLoginAt().toString() : ""
+                ))
+                .toList();
+        return ResponseEntity.ok(customers);
     }
 
     @GetMapping("/products")

@@ -36,6 +36,7 @@ const emptyProductForm = {
 
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState(null);
+  const [registeredCustomers, setRegisteredCustomers] = useState([]);
   const [analytics, setAnalytics] = useState({ todayRequests: 0, uniqueVisitorsToday: 0, last7DaysRequests: 0, totalRequests: 0, appInstallsTotal: 0, appInstallsToday: 0, androidInstalls: 0, iosInstalls: 0, topPages: [], recentRequests: [] });
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -342,7 +343,7 @@ export default function AdminDashboardPage() {
 
   const loadAll = async () => {
     try {
-      const [dashRes, prodRes, catRes, ordRes, setRes, revRes, anaRes, ledRes] = await Promise.all([
+      const [dashRes, prodRes, catRes, ordRes, setRes, revRes, anaRes, ledRes, custRes] = await Promise.all([
         axiosClient.get('/admin/dashboard'),
         axiosClient.get('/admin/products?size=100'),
         axiosClient.get('/categories'),
@@ -351,6 +352,7 @@ export default function AdminDashboardPage() {
         axiosClient.get('/admin/reviews?size=100').catch(() => ({ data: { content: [] } })),
         axiosClient.get('/admin/analytics').catch(() => ({ data: { todayRequests: 0, uniqueVisitorsToday: 0, last7DaysRequests: 0, totalRequests: 0, topPages: [], recentRequests: [] } })),
         axiosClient.get('/admin/ledger').catch(() => ({ data: [] })),
+        axiosClient.get('/admin/customers').catch(() => ({ data: [] })),
       ]);
       setStats(dashRes.data);
       setProducts(prodRes.data.content || []);
@@ -360,6 +362,7 @@ export default function AdminDashboardPage() {
       setReviews(revRes.data?.content || []);
       if (anaRes?.data) setAnalytics(anaRes.data);
       if (Array.isArray(ledRes?.data)) setLedgerEntries(ledRes.data);
+      if (Array.isArray(custRes?.data)) setRegisteredCustomers(custRes.data);
       if (catRes.data?.length && !form.mainCategoryId && !form.categoryId) {
         const roots = catRes.data.filter((c) => !c.parentCategoryId);
         const firstRoot = roots[0] || catRes.data[0];
@@ -872,6 +875,7 @@ export default function AdminDashboardPage() {
               {[
                 { label: 'Website Requests (Today)', value: analytics.todayRequests ?? 0, sub: `${analytics.uniqueVisitorsToday ?? 0} Unique visitors • ${analytics.totalRequests ?? 0} total`, icon: ExternalLink, accent: '#1B4965' },
                 { label: 'App Downloads', value: analytics.appInstallsTotal ?? 0, sub: `+${analytics.appInstallsToday ?? 0} today • Android: ${analytics.androidInstalls ?? 0} • iOS: ${analytics.iosInstalls ?? 0}`, icon: Package, accent: '#5A2A40' },
+                { label: 'Customer Accounts', value: stats.totalCustomers ?? registeredCustomers.length ?? 0, sub: `${registeredCustomers.filter((c) => c.hasPassword).length} with password set`, icon: Sparkles, accent: '#2C141F' },
                 { label: 'Catalog Products', value: stats.totalProducts, sub: `${stats.activeProducts} Active on store`, icon: Package, accent: '#2C141F' },
                 { label: 'WhatsApp Orders', value: stats.totalOrders, sub: `${stats.pendingOrders} Awaiting confirmation`, icon: ShoppingBag, accent: '#9E7B43' },
                 { label: 'Gross Order Value', value: `₹${totalRevenue.toLocaleString('en-IN')}`, sub: 'Excluding cancelled orders', icon: Sparkles, accent: '#1E6F50' },
@@ -894,7 +898,61 @@ export default function AdminDashboardPage() {
               })}
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 20 }}>
+            
+            <div style={{ background: "#fff", padding: 22, borderRadius: 16, border: "1px solid var(--border-sand)", marginTop: 22 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14, flexWrap: "wrap", gap: 8 }}>
+                <div>
+                  <h3 style={{ margin: 0, color: "var(--brand-plum)", fontSize: "1.15rem" }}>
+                    Registered Customer Accounts ({stats.totalCustomers ?? registeredCustomers.length})
+                  </h3>
+                  <div style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>
+                    Customers signed up via Google Sign-In on nuvaya.co.in
+                  </div>
+                </div>
+              </div>
+              {registeredCustomers.length === 0 ? (
+                <div style={{ fontSize: "0.86rem", color: "var(--text-muted)", padding: "12px 0" }}>
+                  No customer accounts created yet.
+                </div>
+              ) : (
+                <div style={{ overflowX: "auto" }}>
+                  <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.84rem" }}>
+                    <thead>
+                      <tr style={{ textAlign: "left", borderBottom: "1px solid var(--border-sand)", color: "var(--text-muted)", fontSize: "0.75rem", textTransform: "uppercase" }}>
+                        <th style={{ padding: "8px 10px" }}>Name</th>
+                        <th style={{ padding: "8px 10px" }}>Email</th>
+                        <th style={{ padding: "8px 10px" }}>Mobile</th>
+                        <th style={{ padding: "8px 10px" }}>Login Type</th>
+                        <th style={{ padding: "8px 10px" }}>Addresses</th>
+                        <th style={{ padding: "8px 10px" }}>Wishlist</th>
+                        <th style={{ padding: "8px 10px" }}>Joined</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {registeredCustomers.map((c) => (
+                        <tr key={c.id} style={{ borderBottom: "1px solid var(--border-sand)" }}>
+                          <td style={{ padding: "9px 10px", fontWeight: 700, color: "var(--brand-plum)" }}>{c.fullName}</td>
+                          <td style={{ padding: "9px 10px" }}>{c.email}</td>
+                          <td style={{ padding: "9px 10px" }}>{c.mobile || "—"}</td>
+                          <td style={{ padding: "9px 10px" }}>
+                            <span style={{ padding: "2px 8px", borderRadius: 999, fontSize: "0.72rem", fontWeight: 700, background: c.hasPassword ? "#E8F5E9" : "#FAF5EC", color: c.hasPassword ? "#1E6B43" : "var(--brand-gold-dark)" }}>
+                              {c.hasPassword ? "Google + Password" : "Google Only"}
+                            </span>
+                          </td>
+                          <td style={{ padding: "9px 10px" }}>{c.savedAddressesCount ?? 0}</td>
+                          <td style={{ padding: "9px 10px" }}>{c.wishlistCount ?? 0}</td>
+                          <td style={{ padding: "9px 10px", color: "var(--text-muted)", fontSize: "0.78rem" }}>
+                            {c.createdAt ? new Date(c.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—"}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: 20, marginTop: 22 }}>
               <div style={{ background: "#fff", padding: 22, borderRadius: 16, border: "1px solid var(--border-sand)" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
                   <h3 style={{ margin: 0, color: "var(--brand-plum)", fontSize: "1.1rem" }}>Top Visited Pages (7 Days)</h3>
