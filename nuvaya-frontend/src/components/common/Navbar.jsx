@@ -3,11 +3,13 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ShoppingBag, Search, Download, Menu, X, ChevronDown, Heart } from 'lucide-react';
 import { useWishlist } from '../../context/WishlistContext';
 import { useCart } from '../../context/CartContext';
+import { useAppInstallState } from '../../hooks/useAppInstallState';
 import axiosClient from '../../api/axiosClient';
 
 export default function Navbar() {
   const { items, storeSettings, setDrawerOpen } = useCart();
   const { wishlistCount } = useWishlist();
+  const { isInstalled } = useAppInstallState();
   const [search, setSearch] = useState('');
   const [mobileMenu, setMobileMenu] = useState(false);
   const [expandedMobileCatId, setExpandedMobileCatId] = useState(null);
@@ -141,7 +143,7 @@ export default function Navbar() {
               </span>
             )}
           </Link>
-          <Link
+          {!isInstalled && (<Link
             className="nav-app-pill"
             to="/download-app"
             title="Download NuVaya App"
@@ -161,7 +163,7 @@ export default function Navbar() {
             }}
           >
             <Download size={13} /> App
-          </Link>
+          </Link>)}
           <button type="button" onClick={() => setDrawerOpen(true)} aria-label="Shopping Bag" style={{ position: 'relative', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--brand-plum)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: 6, flexShrink: 0 }}>
             <ShoppingBag size={21} strokeWidth={1.8} />
             {totalCount > 0 && (

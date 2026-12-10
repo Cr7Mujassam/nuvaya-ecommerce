@@ -744,64 +744,6 @@ export default function HomePage() {
           );
         })}
       </section>
-
-      {/* Dedicated Download NuVaya Mobile App Section */}
-      <section style={{ maxWidth: 1240, margin: '44px auto 12px', padding: '0 20px' }}>
-        <div style={{
-          background: 'linear-gradient(135deg, #2C141F 0%, #1D0C14 100%)',
-          borderRadius: 22,
-          border: '1.5px solid var(--brand-gold)',
-          padding: '32px 28px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: 24,
-          boxShadow: '0 16px 40px -12px rgba(39,16,27,0.28)',
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 18, flex: '1 1 320px' }}>
-            <img
-              src="/icon-192.png?v=winter2"
-              alt="NuVaya App"
-              style={{ width: 68, height: 68, borderRadius: 18, border: '2px solid var(--brand-gold)', objectFit: 'cover', flexShrink: 0 }}
-            />
-            <div>
-              <div style={{ fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.18em', color: 'var(--brand-gold)', textTransform: 'uppercase' }}>
-                Official Mobile Experience
-              </div>
-              <h3 className="editorial" style={{ fontSize: '1.85rem', color: '#FAF6EE', margin: '4px 0 6px', lineHeight: 1.15 }}>
-                Download NuVaya Mobile App
-              </h3>
-              <p style={{ fontSize: '0.88rem', color: '#CFC2B0', lineHeight: 1.55, margin: 0, maxWidth: 520 }}>
-                Shop hijabs &amp; abayas in 1 tap, get instant restock alerts, and track WhatsApp orders directly from your home screen — works on Android &amp; iPhone with automatic updates.
-              </p>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new CustomEvent('nuvaya:open-install'))}
-              style={{
-                background: 'var(--brand-gold)',
-                color: '#231019',
-                border: 'none',
-                borderRadius: 12,
-                padding: '13px 22px',
-                fontWeight: 800,
-                fontSize: '0.9rem',
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                boxShadow: '0 8px 20px rgba(198,161,99,0.28)',
-              }}
-            >
-              Download App (Android / iOS)
-            </button>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { markAppInstalled, readAppInstalled } from '../../hooks/useAppInstallState';
 import React, { useEffect, useState } from 'react';
 import { Download, Smartphone, Share, PlusSquare, MoreVertical, X } from 'lucide-react';
 import axiosClient from '../../api/axiosClient';
@@ -20,7 +21,7 @@ export default function InstallAppBanner() {
   const [deferredPrompt, setDeferredPrompt] = useState(() => window.__nuvayaDeferredPrompt || null);
   const [showFloating, setShowFloating] = useState(false);
   const [showGuideModal, setShowGuideModal] = useState(false);
-  const [installed, setInstalled] = useState(() => isRunningStandalone());
+  const [installed, setInstalled] = useState(() => isRunningStandalone() || readAppInstalled());
 
   const platform = detectPlatform();
 
@@ -38,7 +39,7 @@ export default function InstallAppBanner() {
 
   useEffect(() => {
     if (isRunningStandalone()) {
-      setInstalled(true);
+      markAppInstalled(); setInstalled(true);
       recordInstall();
       return;
     }
@@ -64,7 +65,7 @@ export default function InstallAppBanner() {
       setDeferredPrompt(null);
       setShowFloating(false);
       setShowGuideModal(false);
-      setInstalled(true);
+      markAppInstalled(); setInstalled(true);
       recordInstall();
     };
 
