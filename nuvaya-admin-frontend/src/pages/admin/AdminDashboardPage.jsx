@@ -1570,6 +1570,24 @@ export default function AdminDashboardPage() {
                         <span style={{ fontSize: '0.68rem', fontWeight: 800, letterSpacing: '0.12em', color: 'var(--brand-gold-dark)', textTransform: 'uppercase' }}>Main Category</span>
                         <h3 style={{ margin: '2px 0 0', color: 'var(--brand-plum)', fontSize: '1.25rem' }}>{mc.name}</h3>
                       </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
+                      <input
+                        type="number"
+                        min="0"
+                        step="1"
+                        placeholder={mc.globalPrice ? `Global ₹${mc.globalPrice}` : "Category Global ₹"}
+                        value={catPriceDrafts[mc.id] !== undefined ? catPriceDrafts[mc.id] : (mc.globalPrice ?? '')}
+                        onChange={(e) => setCatPriceDrafts((prev) => ({ ...prev, [mc.id]: e.target.value }))}
+                        style={{ width: 130, padding: '4px 8px', borderRadius: 7, border: '1px solid var(--border-sand)', fontSize: '0.78rem', background: '#FAF6EE' }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => saveCategoryGlobalPrice(mc, catPriceDrafts[mc.id] !== undefined ? catPriceDrafts[mc.id] : (mc.globalPrice ?? ''))}
+                        style={{ padding: '4px 10px', borderRadius: 7, border: 'none', background: 'var(--brand-plum)', color: '#fff', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}
+                      >
+                        Apply Category ₹
+                      </button>
+                    </div>
                       <button
                         type="button"
                         onClick={() => handleDeleteCategory(mc)}
@@ -1589,7 +1607,30 @@ export default function AdminDashboardPage() {
                         <div style={{ display: 'grid', gap: 6 }}>
                           {kids.map((sc) => (
                             <div key={sc.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '7px 12px', borderRadius: 10, background: 'var(--bg-cream)' }}>
-                              <span style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--brand-plum)' }}>{sc.name}</span>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                                <span style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--brand-plum)' }}>{sc.name}</span>
+                                {sc.globalPrice ? (
+                                  <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--brand-gold-dark)', background: '#FAF5EC', padding: '2px 7px', borderRadius: 999 }}>
+                                    ₹{Number(sc.globalPrice).toLocaleString('en-IN')}
+                                  </span>
+                                ) : null}
+                                <input
+                                  type="number"
+                                  min="0"
+                                  step="1"
+                                  placeholder="Global ₹"
+                                  value={catPriceDrafts[sc.id] !== undefined ? catPriceDrafts[sc.id] : (sc.globalPrice ?? '')}
+                                  onChange={(e) => setCatPriceDrafts((prev) => ({ ...prev, [sc.id]: e.target.value }))}
+                                  style={{ width: 84, padding: '3px 7px', borderRadius: 6, border: '1px solid var(--border-sand)', fontSize: '0.76rem', background: '#fff' }}
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => saveCategoryGlobalPrice(sc, catPriceDrafts[sc.id] !== undefined ? catPriceDrafts[sc.id] : (sc.globalPrice ?? ''))}
+                                  style={{ padding: '3px 9px', borderRadius: 6, border: 'none', background: 'var(--brand-plum)', color: '#fff', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer' }}
+                                >
+                                  Apply ₹
+                                </button>
+                              </div>
                               <button
                                 type="button"
                                 onClick={() => handleDeleteCategory(sc)}
