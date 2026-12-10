@@ -522,6 +522,27 @@ export default function AdminDashboardPage() {
     setNewImageUrl('');
   };
 
+  const saveCategoryGlobalPrice = async (cat, rawVal) => {
+    const trimmed = String(rawVal ?? '').trim();
+    const numeric = trimmed === '' ? null : Number(trimmed);
+    if (numeric !== null && (Number.isNaN(numeric) || numeric < 0)) {
+      toast.error('Enter a valid amount in ₹');
+      return;
+    }
+    try {
+      await axiosClient.put(`/admin/categories/${cat.id}`, {
+        name: cat.name,
+        description: cat.description || '',
+        active: cat.active !== false,
+        globalPrice: numeric && numeric > 0 ? numeric : null,
+      });
+      toast.success(numeric && numeric > 0 ? `Global price ₹${numeric} applied to ${cat.name}` : `Cleared global price for ${cat.name}`);
+      await loadAll();
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to update category global price');
+    }
+  };
+
   const handleCreateCategory = async (e) => {
     e.preventDefault();
     if (!newCatForm.name.trim() || savingCat) return;

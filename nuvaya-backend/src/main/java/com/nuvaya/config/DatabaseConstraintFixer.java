@@ -25,6 +25,7 @@ public class DatabaseConstraintFixer {
             "ALTER TABLE store_settings ADD COLUMN IF NOT EXISTS online_payment_enabled BOOLEAN DEFAULT TRUE",
             "ALTER TABLE store_settings ADD COLUMN IF NOT EXISTS cod_handling_fee NUMERIC(10,2) DEFAULT 0.00",
             "ALTER TABLE store_settings ADD COLUMN IF NOT EXISTS whatsapp_checkout_enabled BOOLEAN DEFAULT TRUE",
+            "ALTER TABLE product_categories ADD COLUMN IF NOT EXISTS global_price NUMERIC(10,2)",
             "UPDATE store_settings SET cod_enabled = TRUE WHERE cod_enabled IS NULL",
             "UPDATE store_settings SET online_payment_enabled = TRUE WHERE online_payment_enabled IS NULL",
             "UPDATE store_settings SET cod_handling_fee = 0.00 WHERE cod_handling_fee IS NULL",

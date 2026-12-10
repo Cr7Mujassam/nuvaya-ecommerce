@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.Locale;
 import java.util.Map;
 
@@ -89,5 +90,55 @@ public class AdminCategoryController {
         }
         categoryRepository.delete(cat);
         return ResponseEntity.ok(Map.of("status", "deleted"));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<?> update(@PathVariable Long id, @RequestBody Map<String, Object> body) {
+        ProductCategory cat = categoryRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
+
+        if (body.containsKey("name") && body.get("name") != null && !String.valueOf(body.get("name")).isBlank()) {
+            cat.setName(String.valueOf(body.get("name")).trim());
+        }
+        if (body.containsKey("description")) {
+            cat.setDescription(body.get("description") != null ? String.valueOf(body.get("description")).trim() : "");
+        }
+        if (body.containsKey("active") && body.get("active") != null) {
+            cat.setActive(Boolean.parseBoolean(String.valueOf(body.get("active"))));
+        }
+
+        BigDecimal globalPrice = null;
+        if (body.containsKey("globalPrice")) {
+            Object rawGp = body.get("globalPrice");
+            if (rawGp != null && !String.valueOf(rawGp).isBlank() && !"null".equalsIgnoreCase(String.valueOf(rawGp))) {
+                BigDecimal parsed = new BigDecimal(String.valueOf(rawGp).trim());
+                if (parsed.compareTo(BigDecimal.ZERO) > 0) {
+                    globalPrice = parsed;
+                }
+            }
+            cat.setGlobalPrice(globalPrice);
+        }
+
+        ProductCategory saved = categoryRepository.save(cat);
+
+        // Propagate sub-category global price to matching products when set
+        final BigDecimal appliedGlobalPrice = globalPrice;
+        if (appliedGlobalPrice != null) {
+            java.util.List<Long> targetCategoryIds = new java.util.ArrayList<>();
+            targetCategoryIds.add(saved.getId());
+            if (saved.getParentCategoryId() == null) {
+                categoryRepository.findByParentCategoryId(saved.getId())
+                        .forEach(sub -> targetCategoryIds.add(sub.getId()));
+            }
+            productRepository.findAll().stream()
+                    .filter(p -> p.getCategory() != null && targetCategoryIds.contains(p.getCategory().getId()))
+                    .filter(p -> saved.getParentCategoryId() != null || p.getCategory().getParentCategoryId() == null || p.getCategory().getParentCategoryId().equals(saved.getId()))
+                    .forEach(p -> {
+                        p.setBasePrice(appliedGlobalPrice);
+                        productRepository.save(p);
+                    });
+        }
+
+        return ResponseEntity.ok(saved);
     }
 }

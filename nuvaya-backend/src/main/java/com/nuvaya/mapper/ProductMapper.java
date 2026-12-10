@@ -16,6 +16,7 @@ import org.springframework.stereotype.Component;
 public class ProductMapper {
     private final ProductReviewRepository reviewRepository;
     private final ProductCategoryRepository categoryRepository;
+    private final com.nuvaya.service.CategoryPricingHelper pricingHelper;
     public ProductResponse toResponse(Product p) {
         List<ProductReview> approved = reviewRepository.findByProductIdAndStatus(p.getId(), ReviewStatus.APPROVED);
         long reviewCount = approved.size();
@@ -39,8 +40,8 @@ public class ProductMapper {
                 .parentCategorySlug(p.getCategory().getParentCategoryId() != null
                         ? categoryRepository.findById(p.getCategory().getParentCategoryId()).map(c -> c.getSlug()).orElse(null)
                         : null)
-                .basePrice(p.getBasePrice())
-                .discountPrice(p.getDiscountPrice())
+                .basePrice(pricingHelper.effectiveBasePrice(p))
+                .discountPrice(pricingHelper.effectiveDiscountPrice(p))
                 .stockQuantity(p.getStockQuantity())
                 .status(p.getStatus())
                 .featured(p.isFeatured())
@@ -60,7 +61,7 @@ public class ProductMapper {
                         .id(i.getId()).imageUrl(i.getImageUrl()).colorName(i.getColorName()).primaryImage(i.isPrimaryImage()).build()).toList())
                 .packs(p.getPacks().stream().filter(pk -> pk.isActive()).map(pk -> ProductResponse.PackView.builder()
                         .id(pk.getId()).packName(pk.getPackName()).pieceCount(pk.getPieceCount())
-                        .packPrice(pk.getPackPrice()).discountPrice(pk.getDiscountPrice())
+                        .packPrice(pricingHelper.effectivePackPrice(p, pk.getPackPrice())).discountPrice(pricingHelper.effectivePackDiscountPrice(p, pk.getDiscountPrice()))
                         .packDeliveryCharge(pk.getPackDeliveryCharge()).allowMixedColors(pk.isAllowMixedColors())
                         .stockQuantity(pk.getStockQuantity()).build()).toList())
                 .build();

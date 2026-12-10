@@ -33,6 +33,7 @@ public class OrderService {
     private final StoreSettingsService storeSettingsService;
     private final OrderMapper orderMapper;
     private final OrderEmailService orderEmailService;
+    private final CategoryPricingHelper pricingHelper;
 
     @Transactional
     public OrderResponse createOrder(OrderRequest request) {
@@ -94,9 +95,10 @@ public class OrderService {
                     pack.setStockQuantity(pack.getStockQuantity() - qty);
                 }
                 resolvedPackId = pack.getId();
-                origPrice = pack.getPackPrice();
-                effPrice = (pack.getDiscountPrice() != null && pack.getDiscountPrice().compareTo(BigDecimal.ZERO) > 0)
-                        ? pack.getDiscountPrice() : pack.getPackPrice();
+                origPrice = pricingHelper.effectivePackPrice(product, pack.getPackPrice());
+                BigDecimal effPackDisc = pricingHelper.effectivePackDiscountPrice(product, pack.getDiscountPrice());
+                effPrice = (effPackDisc != null && effPackDisc.compareTo(BigDecimal.ZERO) > 0)
+                        ? effPackDisc : origPrice;
                 packName = pack.getPackName();
                 pieceCount = pack.getPieceCount();
                 packShipping = pack.getPackDeliveryCharge() != null ? pack.getPackDeliveryCharge() : BigDecimal.ZERO;
@@ -108,9 +110,10 @@ public class OrderService {
                     product.setStockQuantity(remaining);
                     if (remaining == 0) product.setStatus(ProductStatus.OUT_OF_STOCK);
                 }
-                origPrice = product.getBasePrice();
-                effPrice = (product.getDiscountPrice() != null && product.getDiscountPrice().compareTo(BigDecimal.ZERO) > 0)
-                        ? product.getDiscountPrice() : product.getBasePrice();
+                origPrice = pricingHelper.effectiveBasePrice(product);
+                BigDecimal effProdDisc = pricingHelper.effectiveDiscountPrice(product);
+                effPrice = (effProdDisc != null && effProdDisc.compareTo(BigDecimal.ZERO) > 0)
+                        ? effProdDisc : origPrice;
             }
 
             BigDecimal lineOrig = origPrice.multiply(BigDecimal.valueOf(qty));

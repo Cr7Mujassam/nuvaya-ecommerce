@@ -1,6 +1,7 @@
 package com.nuvaya.entity;
 
 import jakarta.persistence.*;
+import java.math.BigDecimal;
 import lombok.*;
 
 @Entity @Table(name = "product_categories")
@@ -20,6 +21,8 @@ public class ProductCategory {
     private Long parentCategoryId;
     @Column(length = 100)
     private String parentCategoryName;
+    @Column(nullable = false) @Builder.Default
+    private BigDecimal globalPrice = null;
     @Column(nullable = false) @Builder.Default
     private boolean active = true;
     @Column(nullable = false) @Builder.Default
