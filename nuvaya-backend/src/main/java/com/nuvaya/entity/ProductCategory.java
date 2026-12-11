@@ -24,6 +24,9 @@ public class ProductCategory {
     @Column(precision = 10, scale = 2)
     @Builder.Default
     private BigDecimal globalPrice = null;
+    @Column(precision = 10, scale = 2)
+    @Builder.Default
+    private BigDecimal globalDiscountPrice = null;
     @Column(nullable = false) @Builder.Default
     private boolean active = true;
     @Column(nullable = false) @Builder.Default

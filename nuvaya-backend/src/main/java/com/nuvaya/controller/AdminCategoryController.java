@@ -107,23 +107,32 @@ public class AdminCategoryController {
             cat.setActive(Boolean.parseBoolean(String.valueOf(body.get("active"))));
         }
 
-        BigDecimal globalPrice = null;
-        if (body.containsKey("globalPrice")) {
-            Object rawGp = body.get("globalPrice");
-            if (rawGp != null && !String.valueOf(rawGp).isBlank() && !"null".equalsIgnoreCase(String.valueOf(rawGp))) {
-                BigDecimal parsed = new BigDecimal(String.valueOf(rawGp).trim());
-                if (parsed.compareTo(BigDecimal.ZERO) > 0) {
-                    globalPrice = parsed;
-                }
-            }
-            cat.setGlobalPrice(globalPrice);
+        BigDecimal parsedMrp = parsePositiveDecimal(body.get("globalPrice"));
+        BigDecimal parsedDiscount = parsePositiveDecimal(body.get("globalDiscountPrice"));
+
+        BigDecimal effectiveMrp = null;
+        BigDecimal effectiveDiscount = null;
+        if (parsedMrp != null && parsedDiscount != null) {
+            effectiveMrp = parsedMrp;
+            effectiveDiscount = parsedDiscount.compareTo(parsedMrp) < 0 ? parsedDiscount : parsedMrp;
+        } else if (parsedMrp != null || parsedDiscount != null) {
+            // Only one price entered -> apply same price to both MRP and Discounted Price
+            BigDecimal single = parsedMrp != null ? parsedMrp : parsedDiscount;
+            effectiveMrp = single;
+            effectiveDiscount = single;
+        }
+
+        if (body.containsKey("globalPrice") || body.containsKey("globalDiscountPrice")) {
+            cat.setGlobalPrice(effectiveMrp);
+            cat.setGlobalDiscountPrice(effectiveDiscount);
         }
 
         ProductCategory saved = categoryRepository.save(cat);
 
-        // Propagate sub-category global price to matching products when set
-        final BigDecimal appliedGlobalPrice = globalPrice;
-        if (appliedGlobalPrice != null) {
+        // Propagate global MRP & Discounted Price to matching products when set
+        final BigDecimal appliedMrp = effectiveMrp;
+        final BigDecimal appliedDiscount = effectiveDiscount;
+        if (appliedMrp != null) {
             java.util.List<Long> targetCategoryIds = new java.util.ArrayList<>();
             targetCategoryIds.add(saved.getId());
             if (saved.getParentCategoryId() == null) {
@@ -134,11 +143,20 @@ public class AdminCategoryController {
                     .filter(p -> p.getCategory() != null && targetCategoryIds.contains(p.getCategory().getId()))
                     .filter(p -> saved.getParentCategoryId() != null || p.getCategory().getParentCategoryId() == null || p.getCategory().getParentCategoryId().equals(saved.getId()))
                     .forEach(p -> {
-                        p.setBasePrice(appliedGlobalPrice);
+                        p.setBasePrice(appliedMrp);
+                        p.setDiscountPrice(appliedDiscount.compareTo(appliedMrp) < 0 ? appliedDiscount : null);
                         productRepository.save(p);
                     });
         }
 
         return ResponseEntity.ok(saved);
+    }
+
+    private BigDecimal parsePositiveDecimal(Object raw) {
+        if (raw == null) return null;
+        String str = String.valueOf(raw).trim();
+        if (str.isEmpty() || "null".equalsIgnoreCase(str)) return null;
+        BigDecimal val = new BigDecimal(str);
+        return val.compareTo(BigDecimal.ZERO) > 0 ? val : null;
     }
 }

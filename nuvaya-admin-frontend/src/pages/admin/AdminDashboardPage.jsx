@@ -527,21 +527,54 @@ export default function AdminDashboardPage() {
     setNewImageUrl('');
   };
 
-  const saveCategoryGlobalPrice = async (cat, rawVal) => {
-    const trimmed = String(rawVal ?? '').trim();
-    const numeric = trimmed === '' ? null : Number(trimmed);
-    if (numeric !== null && (Number.isNaN(numeric) || numeric < 0)) {
-      toast.error('Enter a valid amount in ₹');
+  const saveCategoryGlobalPrice = async (cat, draftObj) => {
+    const rawMrp = draftObj?.mrp !== undefined ? draftObj.mrp : (cat.globalPrice ?? '');
+    const rawDisc = draftObj?.discount !== undefined ? draftObj.discount : (cat.globalDiscountPrice ?? '');
+
+    const mrpStr = String(rawMrp ?? '').trim();
+    const discStr = String(rawDisc ?? '').trim();
+
+    const mrpNum = mrpStr === '' ? null : Number(mrpStr);
+    const discNum = discStr === '' ? null : Number(discStr);
+
+    if ((mrpNum !== null && (Number.isNaN(mrpNum) || mrpNum < 0)) ||
+        (discNum !== null && (Number.isNaN(discNum) || discNum < 0))) {
+      toast.error('Enter valid amounts in ₹');
       return;
     }
+
+    const validMrp = mrpNum && mrpNum > 0 ? mrpNum : null;
+    const validDisc = discNum && discNum > 0 ? discNum : null;
+
+    if (validMrp && validDisc && validDisc > validMrp) {
+      toast.error('Discounted price cannot be greater than MRP');
+      return;
+    }
+
+    // If only one price is entered, set both MRP and Discounted Price to that same price
+    const finalMrp = validMrp ?? validDisc;
+    const finalDisc = validDisc ?? validMrp;
+
     try {
       await axiosClient.put(`/admin/categories/${cat.id}`, {
         name: cat.name,
         description: cat.description || '',
         active: cat.active !== false,
-        globalPrice: numeric && numeric > 0 ? numeric : null,
+        globalPrice: finalMrp,
+        globalDiscountPrice: finalDisc,
       });
-      toast.success(numeric && numeric > 0 ? `Global price ₹${numeric} applied to ${cat.name}` : `Cleared global price for ${cat.name}`);
+      setCatPriceDrafts((prev) => ({
+        ...prev,
+        [cat.id]: { mrp: finalMrp ?? '', discount: finalDisc ?? '' },
+      }));
+      if (finalMrp) {
+        const msg = finalDisc && finalDisc < finalMrp
+          ? `Global MRP ₹${finalMrp} & Offer ₹${finalDisc} applied to ${cat.name}`
+          : `Global price ₹${finalMrp} applied to ${cat.name}`;
+        toast.success(msg);
+      } else {
+        toast.success(`Cleared global price for ${cat.name}`);
+      }
       await loadAll();
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to update category global price');
@@ -1795,14 +1828,37 @@ export default function AdminDashboardPage() {
                         type="number"
                         min="0"
                         step="1"
-                        placeholder={mc.globalPrice ? `Global ₹${mc.globalPrice}` : "Category Global ₹"}
-                        value={catPriceDrafts[mc.id] !== undefined ? catPriceDrafts[mc.id] : (mc.globalPrice ?? '')}
-                        onChange={(e) => setCatPriceDrafts((prev) => ({ ...prev, [mc.id]: e.target.value }))}
-                        style={{ width: 130, padding: '4px 8px', borderRadius: 7, border: '1px solid var(--border-sand)', fontSize: '0.78rem', background: '#FAF6EE' }}
+                        placeholder="MRP ₹"
+                        title="Category Global MRP (₹)"
+                        value={catPriceDrafts[mc.id]?.mrp !== undefined ? catPriceDrafts[mc.id].mrp : (mc.globalPrice ?? '')}
+                        onChange={(e) => setCatPriceDrafts((prev) => ({
+                          ...prev,
+                          [mc.id]: {
+                            mrp: e.target.value,
+                            discount: prev[mc.id]?.discount !== undefined ? prev[mc.id].discount : (mc.globalDiscountPrice ?? ''),
+                          },
+                        }))}
+                        style={{ width: 92, padding: '4px 8px', borderRadius: 7, border: '1px solid var(--border-sand)', fontSize: '0.78rem', background: '#FAF6EE' }}
+                      />
+                      <input
+                        type="number"
+                        min="0"
+                        step="1"
+                        placeholder="Offer ₹"
+                        title="Category Global Discounted Price (₹)"
+                        value={catPriceDrafts[mc.id]?.discount !== undefined ? catPriceDrafts[mc.id].discount : (mc.globalDiscountPrice ?? '')}
+                        onChange={(e) => setCatPriceDrafts((prev) => ({
+                          ...prev,
+                          [mc.id]: {
+                            mrp: prev[mc.id]?.mrp !== undefined ? prev[mc.id].mrp : (mc.globalPrice ?? ''),
+                            discount: e.target.value,
+                          },
+                        }))}
+                        style={{ width: 92, padding: '4px 8px', borderRadius: 7, border: '1px solid var(--border-sand)', fontSize: '0.78rem', background: '#FAF6EE' }}
                       />
                       <button
                         type="button"
-                        onClick={() => saveCategoryGlobalPrice(mc, catPriceDrafts[mc.id] !== undefined ? catPriceDrafts[mc.id] : (mc.globalPrice ?? ''))}
+                        onClick={() => saveCategoryGlobalPrice(mc, catPriceDrafts[mc.id])}
                         style={{ padding: '4px 10px', borderRadius: 7, border: 'none', background: 'var(--brand-plum)', color: '#fff', fontSize: '0.74rem', fontWeight: 700, cursor: 'pointer' }}
                       >
                         Apply Category ₹
@@ -1831,21 +1887,46 @@ export default function AdminDashboardPage() {
                                 <span style={{ fontWeight: 600, fontSize: '0.88rem', color: 'var(--brand-plum)' }}>{sc.name}</span>
                                 {sc.globalPrice ? (
                                   <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--brand-gold-dark)', background: '#FAF5EC', padding: '2px 7px', borderRadius: 999 }}>
-                                    ₹{Number(sc.globalPrice).toLocaleString('en-IN')}
+                                    {sc.globalDiscountPrice && Number(sc.globalDiscountPrice) < Number(sc.globalPrice)
+                                      ? `₹${Number(sc.globalDiscountPrice).toLocaleString('en-IN')} (MRP ₹${Number(sc.globalPrice).toLocaleString('en-IN')})`
+                                      : `₹${Number(sc.globalPrice).toLocaleString('en-IN')}`}
                                   </span>
                                 ) : null}
                                 <input
                                   type="number"
                                   min="0"
                                   step="1"
-                                  placeholder="Global ₹"
-                                  value={catPriceDrafts[sc.id] !== undefined ? catPriceDrafts[sc.id] : (sc.globalPrice ?? '')}
-                                  onChange={(e) => setCatPriceDrafts((prev) => ({ ...prev, [sc.id]: e.target.value }))}
-                                  style={{ width: 84, padding: '3px 7px', borderRadius: 6, border: '1px solid var(--border-sand)', fontSize: '0.76rem', background: '#fff' }}
+                                  placeholder="MRP ₹"
+                                  title="Sub-Category MRP (₹)"
+                                  value={catPriceDrafts[sc.id]?.mrp !== undefined ? catPriceDrafts[sc.id].mrp : (sc.globalPrice ?? '')}
+                                  onChange={(e) => setCatPriceDrafts((prev) => ({
+                                    ...prev,
+                                    [sc.id]: {
+                                      mrp: e.target.value,
+                                      discount: prev[sc.id]?.discount !== undefined ? prev[sc.id].discount : (sc.globalDiscountPrice ?? ''),
+                                    },
+                                  }))}
+                                  style={{ width: 76, padding: '3px 7px', borderRadius: 6, border: '1px solid var(--border-sand)', fontSize: '0.76rem', background: '#fff' }}
+                                />
+                                <input
+                                  type="number"
+                                  min="0"
+                                  step="1"
+                                  placeholder="Offer ₹"
+                                  title="Sub-Category Discounted Price (₹)"
+                                  value={catPriceDrafts[sc.id]?.discount !== undefined ? catPriceDrafts[sc.id].discount : (sc.globalDiscountPrice ?? '')}
+                                  onChange={(e) => setCatPriceDrafts((prev) => ({
+                                    ...prev,
+                                    [sc.id]: {
+                                      mrp: prev[sc.id]?.mrp !== undefined ? prev[sc.id].mrp : (sc.globalPrice ?? ''),
+                                      discount: e.target.value,
+                                    },
+                                  }))}
+                                  style={{ width: 76, padding: '3px 7px', borderRadius: 6, border: '1px solid var(--border-sand)', fontSize: '0.76rem', background: '#fff' }}
                                 />
                                 <button
                                   type="button"
-                                  onClick={() => saveCategoryGlobalPrice(sc, catPriceDrafts[sc.id] !== undefined ? catPriceDrafts[sc.id] : (sc.globalPrice ?? ''))}
+                                  onClick={() => saveCategoryGlobalPrice(sc, catPriceDrafts[sc.id])}
                                   style={{ padding: '3px 9px', borderRadius: 6, border: 'none', background: 'var(--brand-plum)', color: '#fff', fontSize: '0.72rem', fontWeight: 700, cursor: 'pointer' }}
                                 >
                                   Apply ₹
