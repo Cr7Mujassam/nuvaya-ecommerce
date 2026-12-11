@@ -1,12 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ShoppingBag, Star, Heart, Share2, Check } from 'lucide-react';
+import { ShoppingBag, Star, Heart, Share2, Check, Gift } from 'lucide-react';
 import { useWishlist } from '../../context/WishlistContext';
 import { FALLBACK_IMAGE, resolveAssetUrl } from '../../api/axiosClient';
 import { useCart } from '../../context/CartContext';
+import { useComboBox } from '../../context/ComboBoxContext';
 
 export default function ProductCard({ product }) {
   const { addItem } = useCart();
+  const { addPieceToBox } = useComboBox();
   const { isWishlisted, toggleWishlist } = useWishlist();
   const liked = isWishlisted(product.id);
   const navigate = useNavigate();
@@ -466,24 +468,47 @@ top: discountPct > 0 ? 44 : 12,
           </div>
         )}
 
-        {/* Dual Conversion CTAs: Add to Bag + 1-Tap Buy Now */}
-        <div style={{ marginTop: 'auto', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+        {/* Conversion CTAs: + Box + Add Bag + Buy Now */}
+        <div style={{ marginTop: 'auto', display: 'grid', gap: 7 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 7 }}>
+            <button
+              type="button"
+              className="btn-outline"
+              style={{ padding: '9px 8px', width: '100%', fontSize: '0.71rem', borderRadius: 999, justifyContent: 'center' }}
+              onClick={() => addItem(buildCardItemPayload())}
+            >
+              <ShoppingBag size={13} /> Add Bag
+            </button>
+            <button
+              type="button"
+              className="btn-primary"
+              disabled={buyingCard}
+              style={{ padding: '9px 8px', width: '100%', fontSize: '0.71rem', justifyContent: 'center' }}
+              onClick={handleCardBuyNow}
+            >
+              {buyingCard ? 'Opening...' : 'Buy Now'}
+            </button>
+          </div>
           <button
             type="button"
-            className="btn-outline"
-            style={{ padding: '10px 10px', width: '100%', fontSize: '0.72rem', borderRadius: 999, justifyContent: 'center' }}
-            onClick={() => addItem(buildCardItemPayload())}
+            onClick={() => addPieceToBox(product, selectedColor)}
+            style={{
+              width: '100%',
+              padding: '7px 10px',
+              borderRadius: 999,
+              border: '1px dashed var(--brand-gold-dark)',
+              background: '#FAF5EC',
+              color: 'var(--brand-plum)',
+              fontSize: '0.71rem',
+              fontWeight: 700,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 5,
+              cursor: 'pointer',
+            }}
           >
-            <ShoppingBag size={13} /> Add Bag
-          </button>
-          <button
-            type="button"
-            className="btn-primary"
-            disabled={buyingCard}
-            style={{ padding: '10px 10px', width: '100%', fontSize: '0.72rem', justifyContent: 'center' }}
-            onClick={handleCardBuyNow}
-          >
-            {buyingCard ? 'Opening...' : 'Buy Now'}
+            <Gift size={12} color="var(--brand-gold-dark)" /> + Add Shade to Pack of 3 / 5 Box
           </button>
         </div>
       </div>

@@ -4,6 +4,8 @@ import DownloadAppPage from './pages/DownloadAppPage';
 import axiosClient from './api/axiosClient';
 import { trackMetaPageView } from './utils/metaPixel';
 import { CartProvider } from './context/CartContext';
+import { ComboBoxProvider } from './context/ComboBoxContext';
+import ComboBoxStudio from './components/combo/ComboBoxStudio';
 import { WishlistProvider } from './context/WishlistContext';
 import { CustomerAuthProvider } from './context/CustomerAuthContext';
 import AccountPage from './pages/store/AccountPage';
@@ -85,7 +87,9 @@ export default function App() {
       <CustomerAuthProvider>
       <WishlistProvider>
       <CartProvider>
+      <ComboBoxProvider>
         <Navbar />
+        <ComboBoxStudio />
         <CartDrawer />
         <main style={{ minHeight: '75vh' }}>
           <Routes>
@@ -105,6 +109,7 @@ export default function App() {
         <AppUpdateBanner />
       <WinterSnowOverlay />
       <InstallAppBanner />
+      </ComboBoxProvider>
       </CartProvider>
     </WishlistProvider>
     </CustomerAuthProvider>

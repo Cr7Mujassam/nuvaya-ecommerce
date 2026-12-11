@@ -4,6 +4,7 @@ import { Sparkles, ShieldCheck, ArrowRight, ChevronLeft, ChevronRight, Star, Bad
 import axiosClient, { FALLBACK_IMAGE, resolveAssetUrl } from '../../api/axiosClient';
 import ProductCard from '../../components/common/ProductCard';
 import { useCart } from '../../context/CartContext';
+import { useComboBox } from '../../context/ComboBoxContext';
 
 // Round-robin pick across categories so the homepage always displays rich variety
 function pickDiverseProducts(products, limit = 12) {
@@ -39,6 +40,7 @@ function pickDiverseProducts(products, limit = 12) {
 
 export default function HomePage() {
   const { storeSettings } = useCart();
+  const { setTrayExpanded } = useComboBox();
   const [saleSlideIdx, setSaleSlideIdx] = useState(0);
   const [salePaused, setSalePaused] = useState(false);
 
@@ -410,22 +412,28 @@ export default function HomePage() {
               Free Delivery on ₹499+ &amp; Instant Discounts on Pack of 3 / Pack of 5 Combos
             </div>
           </div>
-          <Link
-            to="/shop"
+          <button
+            type="button"
+            onClick={() => {
+              setTrayExpanded(true);
+              document.getElementById('featured-catalog')?.scrollIntoView({ behavior: 'smooth' });
+            }}
             style={{
               padding: '11px 22px',
               borderRadius: 999,
+              border: 'none',
               background: 'var(--brand-gold)',
               color: '#231019',
               fontWeight: 800,
               fontSize: '0.76rem',
               letterSpacing: '0.12em',
               textTransform: 'uppercase',
-              whiteSpace: 'nowrap'
+              whiteSpace: 'nowrap',
+              cursor: 'pointer'
             }}
           >
             Build Your Combo →
-          </Link>
+          </button>
         </div>
       </section>
 

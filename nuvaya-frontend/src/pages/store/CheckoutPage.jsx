@@ -49,7 +49,7 @@ export default function CheckoutPage() {
     city: '',
     state: '',
     pinCode: '',
-    orderNotes: ''
+    orderNotes: localStorage.getItem('nuvaya_pending_gift_note') ? `Gift Box Note: ${localStorage.getItem('nuvaya_pending_gift_note')}` : ''
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -154,6 +154,7 @@ export default function CheckoutPage() {
                 orderId: order.orderReference,
               });
               clearCart();
+              localStorage.removeItem('nuvaya_pending_gift_note');
               navigate(`/order-submitted?ref=${order.orderReference}&method=ONLINE&paid=1`);
             } catch (verifyErr) {
               setError(verifyErr.response?.data?.message || `Payment verification failed. Contact support with Order ID ${order.orderReference}`);
@@ -201,6 +202,7 @@ export default function CheckoutPage() {
         });
       }
       clearCart();
+              localStorage.removeItem('nuvaya_pending_gift_note');
       navigate(`/order-submitted?ref=${order.orderReference}&method=${paymentMethod}`);
     } catch (err) {
       setError(err.response?.data?.message || err.message || 'Please check all required delivery fields.');

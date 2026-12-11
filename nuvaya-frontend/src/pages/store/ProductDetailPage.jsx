@@ -4,6 +4,7 @@ import ProductCard from '../../components/common/ProductCard';
 import axiosClient, { resolveAssetUrl } from '../../api/axiosClient';
 import { Heart, Share2, Check } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
+import { useComboBox } from '../../context/ComboBoxContext';
 import { useWishlist } from '../../context/WishlistContext';
 import ProductReviewsSection from '../../components/product/ProductReviewsSection';
 
@@ -11,6 +12,7 @@ export default function ProductDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { addItem } = useCart();
+  const { openCustomCelebration, setTrayExpanded } = useComboBox();
   const { isWishlisted, toggleWishlist } = useWishlist();
   const [product, setProduct] = useState(null);
   const [relatedProducts, setRelatedProducts] = useState([]);
@@ -148,12 +150,54 @@ export default function ProductDetailPage() {
     quantity: qty,
   });
 
+  const triggerPackCelebrationOrDirect = async (goCheckout) => {
+    const pieceCount = Number(selectedPack?.pieceCount || 1);
+    if (pieceCount > 1) {
+      const chosenList = mixedColors.length === pieceCount
+        ? mixedColors
+        : Array(pieceCount).fill(selectedColor || product.colors?.[0]?.name || 'Signature Shade');
+      const swatches = chosenList.map((shadeName) => {
+        const cObj = product.colors?.find((c) => c.name?.toLowerCase() === shadeName.toLowerCase());
+        const imObj = product.images?.find((im) => im.colorName?.toLowerCase() === shadeName.toLowerCase()) || images[0];
+        return {
+          name: shadeName,
+          hex: cObj?.hexCode || '#7A4958',
+          imageUrl: imObj?.imageUrl || '',
+          productName: product.name,
+        };
+      });
+      const orig = Number(selectedPack.packPrice || activePrice) * qty;
+      const finalP = Number(selectedPack.discountPrice || selectedPack.packPrice || activePrice) * qty;
+      openCustomCelebration({
+        title: `${selectedPack.packName} — ${product.name}`,
+        packSize: pieceCount,
+        swatches,
+        originalPrice: orig,
+        finalPrice: finalP,
+        savings: Math.max(0, orig - finalP),
+        onDirectCommit: async () => {
+          await addItem({
+            productId: product.id,
+            packId: selectedPack?.id || null,
+            selectedColor: 'Custom Box',
+            mixedColors: chosenList,
+            selectedSize,
+            quantity: qty,
+          });
+        },
+      });
+      return;
+    }
+
+    await addItem(buildCartPayload());
+    if (goCheckout) navigate('/checkout');
+  };
+
   const handleBuyNow = async () => {
     if (buyingNow) return;
     setBuyingNow(true);
     try {
-      await addItem(buildCartPayload());
-      navigate('/checkout');
+      await triggerPackCelebrationOrDirect(true);
     } finally {
       setBuyingNow(false);
     }
@@ -341,24 +385,60 @@ export default function ProductDetailPage() {
           </div>
         )}
 
-        {selectedPack?.allowMixedColors && product.colors?.length > 0 && (
-          <div style={{ background: 'var(--bg-cream)', padding: 14, borderRadius: 10, marginBottom: 20 }}>
-            <div style={{ fontWeight: 600, fontSize: '0.9rem', marginBottom: 10 }}>Customize Your {selectedPack.pieceCount} Colors:</div>
-            <div style={{ display: 'grid', gap: 8 }}>
-              {mixedColors.map((chosen, i) => (
-                <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span style={{ fontSize: '0.86rem' }}>Piece #{i + 1}</span>
-                  <select
-                    value={chosen}
-                    onChange={(e) => {
-                      const copy = [...mixedColors];
-                      copy[i] = e.target.value;
-                      setMixedColors(copy);
-                    }}
-                    style={{ padding: '6px 10px', borderRadius: 6, border: '1px solid var(--border-sand)' }}
-                  >
-                    {product.colors.map((c) => <option key={c.id} value={c.name}>{c.name}</option>)}
-                  </select>
+        {selectedPack && Number(selectedPack.pieceCount) > 1 && product.colors?.length > 0 && (
+          <div style={{ background: 'linear-gradient(135deg, #FFFDF9 0%, #F7EFE2 100%)', border: '1.5px solid var(--brand-gold)', padding: 16, borderRadius: 14, marginBottom: 20 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 6 }}>
+              <div style={{ fontWeight: 700, fontSize: '0.92rem', color: 'var(--brand-plum)' }}>
+                Customize Your {selectedPack.pieceCount} Box Shades:
+              </div>
+              <span style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--brand-gold-dark)' }}>
+                Tap any color circle for each hijab
+              </span>
+            </div>
+            <div style={{ display: 'grid', gap: 10 }}>
+              {(mixedColors.length === Number(selectedPack.pieceCount)
+                ? mixedColors
+                : Array(Number(selectedPack.pieceCount)).fill(selectedColor || product.colors[0].name)
+              ).map((chosen, i) => (
+                <div key={i} style={{ background: '#fff', padding: '8px 12px', borderRadius: 10, border: '1px solid var(--border-sand)' }}>
+                  <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--brand-plum)', marginBottom: 6 }}>
+                    Hijab #{i + 1}: <span style={{ color: 'var(--brand-gold-dark)' }}>{chosen}</span>
+                  </div>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    {product.colors.map((c) => {
+                      const active = chosen === c.name;
+                      return (
+                        <button
+                          key={c.id || c.name}
+                          type="button"
+                          title={c.name}
+                          onClick={() => {
+                            const baseArr = mixedColors.length === Number(selectedPack.pieceCount)
+                              ? [...mixedColors]
+                              : Array(Number(selectedPack.pieceCount)).fill(selectedColor || product.colors[0].name);
+                            baseArr[i] = c.name;
+                            setMixedColors(baseArr);
+                            handleColorSelect(c.name);
+                          }}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            padding: '4px 10px',
+                            borderRadius: 999,
+                            cursor: 'pointer',
+                            border: active ? '2px solid var(--brand-plum)' : '1px solid var(--border-sand)',
+                            background: active ? 'var(--bg-cream)' : '#fff',
+                            fontSize: '0.75rem',
+                            fontWeight: active ? 700 : 500,
+                          }}
+                        >
+                          <span style={{ width: 13, height: 13, borderRadius: '50%', background: c.hexCode, border: '1px solid rgba(0,0,0,0.2)' }} />
+                          {c.name}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               ))}
             </div>
@@ -399,7 +479,7 @@ export default function ProductDetailPage() {
             type="button"
             className="btn-outline"
             style={{ flex: '1 1 170px', borderRadius: 999, padding: '13px 18px', fontWeight: 700, letterSpacing: '0.06em' }}
-            onClick={() => addItem(buildCartPayload())}
+            onClick={() => triggerPackCelebrationOrDirect(false)}
           >
             Add to Shopping Bag
           </button>
@@ -542,7 +622,7 @@ export default function ProductDetailPage() {
               type="button"
               className="btn-outline"
               style={{ flex: "1 1 160px", maxWidth: 210, borderRadius: 999, padding: "11px 16px", fontWeight: 700, fontSize: "0.82rem", letterSpacing: "0.05em", background: "#fff" }}
-              onClick={() => addItem(buildCartPayload())}
+              onClick={() => triggerPackCelebrationOrDirect(false)}
             >
               Add to Shopping Bag
             </button>
