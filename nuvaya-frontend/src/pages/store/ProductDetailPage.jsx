@@ -43,7 +43,7 @@ export default function ProductDetailPage() {
         p.images?.[0];
       setActiveImageUrl(firstImg?.imageUrl || '');
       setSelectedSize(p.availableSizes?.[0] || '');
-      const defaultPack = p.packs?.[0] || null;
+      const defaultPack = null;
       setSelectedPack(defaultPack);
       if (defaultPack?.allowMixedColors) {
         setMixedColors(Array(defaultPack.pieceCount).fill(initColor || 'Black'));
@@ -355,7 +355,7 @@ export default function ProductDetailPage() {
           </div>
         )}
 
-        {product.packs?.length > 0 && (
+        {false && product.packs?.length > 0 && (
           <div style={{ marginBottom: 20 }}>
             <div style={{ fontWeight: 600, marginBottom: 8 }}>Select Bundle / Pack</div>
             <div style={{ display: 'grid', gap: 10 }}>

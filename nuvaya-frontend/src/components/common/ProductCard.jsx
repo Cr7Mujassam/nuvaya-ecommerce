@@ -6,7 +6,7 @@ import { FALLBACK_IMAGE, resolveAssetUrl } from '../../api/axiosClient';
 import { useCart } from '../../context/CartContext';
 import { useComboBox } from '../../context/ComboBoxContext';
 
-export default function ProductCard({ product }) {
+export default function ProductCard({ product, comboMode = false }) {
   const { addItem } = useCart();
   const { addPieceToBox } = useComboBox();
   const { isWishlisted, toggleWishlist } = useWishlist();
@@ -399,33 +399,7 @@ top: discountPct > 0 ? 44 : 12,
           {product.name}
         </Link>
 
-        {/* Pack Selector Pills */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
-          {displayPacks.map((pk, idx) => {
-            const isSelected = selectedPack?.packName === pk.packName;
-            const pkPrice = Number(pk.discountPrice || pk.packPrice);
-            return (
-              <button
-                key={pk.id || `pack-${idx}`}
-                type="button"
-                onClick={() => setSelectedPack(pk)}
-                style={{
-                  padding: '4px 9px',
-                  borderRadius: 8,
-                  fontSize: '0.72rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  border: isSelected ? '1.5px solid var(--brand-plum)' : '1px solid var(--border-sand)',
-                  background: isSelected ? 'var(--bg-cream)' : '#FFFFFF',
-                  color: 'var(--brand-plum)',
-                  transition: 'all 0.2s ease'
-                }}
-              >
-                {pk.packName} • ₹{pkPrice.toLocaleString('en-IN')}
-              </button>
-            );
-          })}
-        </div>
+
 
         {/* Active Price Display */}
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 10 }}>
@@ -437,11 +411,7 @@ top: discountPct > 0 ? 44 : 12,
               ₹{regularPrice.toLocaleString('en-IN')}
             </span>
           )}
-          {selectedPack && (
-            <span style={{ fontSize: '0.72rem', color: 'var(--brand-gold-dark)', fontWeight: 600 }}>
-              ({selectedPack.packName})
-            </span>
-          )}
+
         </div>
 
         {/* Color Swatches */}
@@ -489,27 +459,29 @@ top: discountPct > 0 ? 44 : 12,
               {buyingCard ? 'Opening...' : 'Buy Now'}
             </button>
           </div>
-          <button
-            type="button"
-            onClick={() => addPieceToBox(product, selectedColor)}
-            style={{
-              width: '100%',
-              padding: '7px 10px',
-              borderRadius: 999,
-              border: '1px dashed var(--brand-gold-dark)',
-              background: '#FAF5EC',
-              color: 'var(--brand-plum)',
-              fontSize: '0.71rem',
-              fontWeight: 700,
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 5,
-              cursor: 'pointer',
-            }}
-          >
-            <Gift size={12} color="var(--brand-gold-dark)" /> + Add Shade to Pack of 3 / 5 Box
-          </button>
+          {comboMode && (
+            <button
+              type="button"
+              onClick={() => addPieceToBox(product, selectedColor)}
+              style={{
+                width: '100%',
+                padding: '8px 10px',
+                borderRadius: 999,
+                border: '1px dashed var(--brand-gold-dark)',
+                background: '#FAF5EC',
+                color: 'var(--brand-plum)',
+                fontSize: '0.72rem',
+                fontWeight: 700,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 5,
+                cursor: 'pointer',
+              }}
+            >
+              <Gift size={12} color="var(--brand-gold-dark)" /> + Add Shade to Pack of 3 / 5 Box
+            </button>
+          )}
         </div>
       </div>
     </div>

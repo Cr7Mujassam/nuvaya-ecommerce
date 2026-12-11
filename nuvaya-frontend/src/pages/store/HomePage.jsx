@@ -313,7 +313,7 @@ export default function HomePage() {
               <a href="#featured-catalog" className="btn-primary">
                 Explore All Styles <ArrowRight size={15} />
               </a>
-              <Link to="/shop?bestSeller=true" className="btn-outline">
+              <Link to="/shop?combo=true" className="btn-outline">
                 Pack of 3 &amp; 5 Combos
               </Link>
             </div>
@@ -412,28 +412,22 @@ export default function HomePage() {
               Free Delivery on ₹499+ &amp; Instant Discounts on Pack of 3 / Pack of 5 Combos
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              setTrayExpanded(true);
-              document.getElementById('featured-catalog')?.scrollIntoView({ behavior: 'smooth' });
-            }}
+          <Link
+            to="/shop?combo=true"
             style={{
               padding: '11px 22px',
               borderRadius: 999,
-              border: 'none',
               background: 'var(--brand-gold)',
               color: '#231019',
               fontWeight: 800,
               fontSize: '0.76rem',
               letterSpacing: '0.12em',
               textTransform: 'uppercase',
-              whiteSpace: 'nowrap',
-              cursor: 'pointer'
+              whiteSpace: 'nowrap'
             }}
           >
             Build Your Combo →
-          </button>
+          </Link>
         </div>
       </section>
 

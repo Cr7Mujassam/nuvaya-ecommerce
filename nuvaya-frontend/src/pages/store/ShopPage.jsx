@@ -2,9 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import axiosClient from '../../api/axiosClient';
 import ProductCard from '../../components/common/ProductCard';
+import { useComboBox } from '../../context/ComboBoxContext';
+import { Gift } from 'lucide-react';
 
 export default function ShopPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { setTrayExpanded } = useComboBox();
   const [products, setProducts] = useState([]);
   const [availableColors, setAvailableColors] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -15,6 +18,11 @@ export default function ShopPage() {
   const subCategory = searchParams.get('subCategory') || '';
   const fabric = searchParams.get('fabric') || '';
   const search = searchParams.get('search') || '';
+  const isComboMode = searchParams.get('combo') === 'true';
+
+  useEffect(() => {
+    if (isComboMode) setTrayExpanded(true);
+  }, [isComboMode, setTrayExpanded]);
 
   useEffect(() => {
     axiosClient.get('/categories').then((r) => setCategories(r.data || [])).catch(() => {});
@@ -73,7 +81,9 @@ export default function ShopPage() {
   };
 
   const activeSubObj = subCategories.find((s) => s.slug === subCategory);
-  const headingText = search
+  const headingText = isComboMode
+    ? 'Build Your Pack of 3 or 5 Combo'
+    : search
     ? `Results for "${search}"`
     : activeSubObj
       ? activeSubObj.name
@@ -88,7 +98,7 @@ export default function ShopPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginBottom: 30 }}>
         <div>
           <div style={{ fontSize: '0.7rem', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--brand-gold-dark)', fontWeight: 700 }}>
-            {selectedMainObj && activeSubObj ? `${selectedMainObj.name} • ${activeSubObj.name}` : 'CURATED CATALOG'}
+            {isComboMode ? 'CUSTOM COMBO BOX BUILDER • EXTRA 10%–15% OFF' : selectedMainObj && activeSubObj ? `${selectedMainObj.name} • ${activeSubObj.name}` : 'CURATED CATALOG'}
           </div>
           <h1 style={{ fontSize: '2.5rem', color: 'var(--brand-plum)', lineHeight: 1.1 }}>
             {headingText}
@@ -97,6 +107,36 @@ export default function ShopPage() {
         </div>
 
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+          <button
+            type="button"
+            onClick={() => {
+              const next = new URLSearchParams(searchParams);
+              if (isComboMode) {
+                next.delete('combo');
+                setTrayExpanded(false);
+              } else {
+                next.set('combo', 'true');
+                setTrayExpanded(true);
+              }
+              setSearchParams(next);
+            }}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '9px 14px',
+              borderRadius: 999,
+              border: '1.5px solid var(--brand-gold)',
+              background: isComboMode ? 'var(--brand-plum)' : '#FAF5EC',
+              color: isComboMode ? '#FAF6EE' : 'var(--brand-plum)',
+              fontSize: '0.78rem',
+              fontWeight: 700,
+              cursor: 'pointer',
+            }}
+          >
+            <Gift size={14} color={isComboMode ? 'var(--brand-gold)' : 'var(--brand-gold-dark)'} />
+            {isComboMode ? 'Exit Combo Builder' : 'Pack of 3 & 5 Combos'}
+          </button>
           <select value={category} onChange={(e) => handleMainCategoryChange(e.target.value)} style={selectStyle}>
             <option value="all">All Categories</option>
             {(mainCategories.length ? mainCategories : categories).map((c) => (
@@ -141,7 +181,7 @@ export default function ShopPage() {
         </div>
       ) : (
         <div className="product-grid">
-          {products.map((p) => <ProductCard key={p.id} product={p} />)}
+          {products.map((p) => <ProductCard key={p.id} product={p} comboMode={isComboMode} />)}
         </div>
       )}
     </div>
