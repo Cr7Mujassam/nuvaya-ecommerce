@@ -30,9 +30,13 @@ public class StoreSettings {
     @Column(nullable = false, precision = 10, scale = 2) @Builder.Default
     private BigDecimal freeDeliveryThreshold = new BigDecimal("1499.00");
 
-    @Column(nullable = false)
+    @Column(name = "promo_video_enabled")
     @Builder.Default
-    private boolean promoVideoEnabled = false;
+    private Boolean promoVideoEnabled = false;
+
+    public boolean isPromoVideoEnabled() {
+        return Boolean.TRUE.equals(promoVideoEnabled);
+    }
 
     @Column(length = 1000)
     private String promoVideoUrl;
