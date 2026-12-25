@@ -32,6 +32,8 @@ public class StoreSettingsService {
         existing.setOnlinePaymentEnabled(updated.isOnlinePaymentEnabled());
         existing.setWhatsappCheckoutEnabled(updated.isWhatsappCheckoutEnabled());
         existing.setCodHandlingFee(updated.getCodHandlingFee() != null ? updated.getCodHandlingFee() : java.math.BigDecimal.ZERO);
+        existing.setPromoVideoEnabled(updated.isPromoVideoEnabled());
+        existing.setPromoVideoUrl(updated.getPromoVideoUrl());
 
         existing.setSaleActive(updated.isSaleActive());
         existing.setSaleType(updated.getSaleType());

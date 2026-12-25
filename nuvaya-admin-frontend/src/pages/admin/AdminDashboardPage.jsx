@@ -2649,6 +2649,24 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
               <div>
+                <label style={lbl}>Homepage Promo Ad Video URL (MP4 / CDN)</label>
+                <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                  <input
+                    placeholder="https://.../nuvaya-ad.mp4 or /nuvaya-ad.mp4"
+                    value={settings.promoVideoUrl || ''}
+                    onChange={(e) => setSettings({ ...settings, promoVideoUrl: e.target.value })}
+                    style={inp}
+                  />
+                  <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: '0.8rem', whiteSpace: 'nowrap' }}>
+                    <input
+                      type="checkbox"
+                      checked={Boolean(settings.promoVideoEnabled)}
+                      onChange={(e) => setSettings({ ...settings, promoVideoEnabled: e.target.checked })}
+                    /> Show Video
+                  </label>
+                </div>
+              </div>
+              <div>
                 <label style={lbl}>Default Delivery Charge (₹)</label>
                 <input type="number" value={settings.defaultDeliveryCharge ?? 0} onChange={(e) => setSettings({ ...settings, defaultDeliveryCharge: e.target.value })} style={inp} />
               </div>

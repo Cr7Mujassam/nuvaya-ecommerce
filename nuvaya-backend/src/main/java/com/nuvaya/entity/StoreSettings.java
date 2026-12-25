@@ -30,6 +30,13 @@ public class StoreSettings {
     @Column(nullable = false, precision = 10, scale = 2) @Builder.Default
     private BigDecimal freeDeliveryThreshold = new BigDecimal("1499.00");
 
+    @Column(nullable = false)
+    @Builder.Default
+    private boolean promoVideoEnabled = false;
+
+    @Column(length = 1000)
+    private String promoVideoUrl;
+
     // Payment & COD Configuration (wrapper types prevent Hibernate NULL-to-primitive crashes)
     @Column(name = "cod_enabled") @Builder.Default
     private Boolean codEnabled = true;

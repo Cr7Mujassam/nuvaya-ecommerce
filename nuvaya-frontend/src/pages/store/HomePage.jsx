@@ -373,10 +373,11 @@ export default function HomePage() {
       </section>
 
       {/* Promotional Ad Video & Special Discount Spotlight */}
+      {storeSettings?.promoVideoEnabled && storeSettings?.promoVideoUrl && (
       <section style={{ maxWidth: 1240, margin: '0 auto 56px', padding: '0 20px' }}>
         <div style={{ background: 'linear-gradient(135deg, #1E0B14 0%, #3A1728 55%, #231019 100%)', border: '1.5px solid var(--brand-gold)', borderRadius: 22, overflow: 'hidden', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', alignItems: 'center', boxShadow: '0 24px 52px -16px rgba(30,11,20,0.45)' }}>
           <div style={{ position: 'relative', background: '#14060D', minHeight: 320, maxHeight: 440, display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
-            <video src={resolveAssetUrl('/nuvaya-ad.mp4')} poster={resolveAssetUrl(heroProductImg)} autoPlay muted loop playsInline controls style={{ width: '100%', height: '100%', maxHeight: 440, objectFit: 'cover', display: 'block' }} />
+            <video src={resolveAssetUrl(storeSettings.promoVideoUrl)} poster={resolveAssetUrl(heroProductImg)} autoPlay muted loop playsInline controls style={{ width: '100%', height: '100%', maxHeight: 440, objectFit: 'cover', display: 'block' }} />
           </div>
           <div style={{ padding: '32px 30px', color: '#FAF6EE' }}>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 13px', borderRadius: 999, background: 'rgba(198,161,99,0.2)', border: '1px solid var(--brand-gold)', color: 'var(--brand-gold)', fontSize: '0.7rem', fontWeight: 800, letterSpacing: '0.16em', textTransform: 'uppercase', marginBottom: 14 }}>
@@ -391,6 +392,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Diverse Style Mix Showcase */}
       <section id="featured-catalog" style={{ maxWidth: 1240, margin: '28px auto 60px', padding: '0 20px' }}>
