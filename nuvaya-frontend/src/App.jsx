@@ -62,6 +62,12 @@ function ScrollToTop() {
 function PageViewTracker() {
   const location = useLocation();
   useEffect(() => {
+    const p = (location.pathname || "").toLowerCase();
+    const ua = (navigator.userAgent || "").toLowerCase();
+    const isBot = /bot|crawl|spider|slurp|bingpreview|lighthouse|headless|facebookexternalhit/.test(ua);
+    const isProbePath = /\.(xml|php|env|json|txt|ico|map)$|sitemap|wp-|xmlrpc|\.git/.test(p);
+    if (isBot || isProbePath) return;
+
     const fullPath = `${location.pathname}${location.search}`;
     trackMetaPageView();
     let vid = localStorage.getItem("nuvaya_vid");
