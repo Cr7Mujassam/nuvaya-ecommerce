@@ -372,6 +372,26 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Promotional Ad Video & Special Discount Spotlight */}
+      <section style={{ maxWidth: 1240, margin: '0 auto 56px', padding: '0 20px' }}>
+        <div style={{ background: 'linear-gradient(135deg, #1E0B14 0%, #3A1728 55%, #231019 100%)', border: '1.5px solid var(--brand-gold)', borderRadius: 22, overflow: 'hidden', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', alignItems: 'center', boxShadow: '0 24px 52px -16px rgba(30,11,20,0.45)' }}>
+          <div style={{ position: 'relative', background: '#14060D', minHeight: 320, maxHeight: 440, display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
+            <video src={resolveAssetUrl('/nuvaya-ad.mp4')} poster={resolveAssetUrl(heroProductImg)} autoPlay muted loop playsInline controls style={{ width: '100%', height: '100%', maxHeight: 440, objectFit: 'cover', display: 'block' }} />
+          </div>
+          <div style={{ padding: '32px 30px', color: '#FAF6EE' }}>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 13px', borderRadius: 999, background: 'rgba(198,161,99,0.2)', border: '1px solid var(--brand-gold)', color: 'var(--brand-gold)', fontSize: '0.7rem', fontWeight: 800, letterSpacing: '0.16em', textTransform: 'uppercase', marginBottom: 14 }}>
+              <Sparkles size={13} /> Special Website Offer
+            </div>
+            <h2 style={{ fontSize: 'clamp(1.75rem, 3vw, 2.4rem)', lineHeight: 1.12, fontWeight: 600, color: '#FAF6EE', margin: '0 0 12px' }}>Watch the Drape. Grab Extra 10%-15% Off Combos!</h2>
+            <p style={{ color: '#DFD1BE', fontSize: '0.94rem', lineHeight: 1.65, margin: '0 0 22px', maxWidth: 460 }}>From Classic Cotton (₹189) to Stamble (₹249) and Leopard Prints (₹299) — build your custom Pack of 3 or 5 Box and unlock instant bundle discounts plus Free Delivery on ₹499+.</p>
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+              <Link to='/shop?combo=true' style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '13px 26px', borderRadius: 999, background: 'var(--brand-gold)', color: '#231019', fontWeight: 800, fontSize: '0.8rem', letterSpacing: '0.12em', textTransform: 'uppercase' }}>Claim Discount &amp; Build Box <ArrowRight size={15} /></Link>
+              <Link to='/shop' style={{ color: '#FAF6EE', fontSize: '0.82rem', fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: 4 }}>Shop All Styles</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Diverse Style Mix Showcase */}
       <section id="featured-catalog" style={{ maxWidth: 1240, margin: '28px auto 60px', padding: '0 20px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 24, flexWrap: 'wrap', gap: 12 }}>
