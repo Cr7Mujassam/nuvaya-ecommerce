@@ -1405,11 +1405,12 @@ export default function AdminDashboardPage() {
                   </div>
                   <div style={{ display: 'grid', gap: 10 }}>
                     {form.packs.map((pk, idx) => (
-                      <div key={idx} style={{ display: 'grid', gridTemplateColumns: '1.4fr 0.7fr 1fr 1fr auto auto', gap: 8, alignItems: 'center' }}>
+                      <div key={idx} style={{ display: 'grid', gridTemplateColumns: '1.4fr 0.6fr 0.9fr 0.9fr 0.9fr auto auto', gap: 8, alignItems: 'center' }}>
                         <input placeholder="Pack Name" value={pk.packName} onChange={(e) => { const n = [...form.packs]; n[idx].packName = e.target.value; setForm({ ...form, packs: n }); }} style={inp} />
                         <input type="number" min="1" placeholder="Pcs" value={pk.pieceCount} onChange={(e) => { const n = [...form.packs]; n[idx].pieceCount = e.target.value; setForm({ ...form, packs: n }); }} style={inp} />
                         <input type="number" placeholder="Pack Price ₹" value={pk.packPrice} onChange={(e) => { const n = [...form.packs]; n[idx].packPrice = e.target.value; setForm({ ...form, packs: n }); }} style={inp} />
                         <input type="number" placeholder="Offer ₹" value={pk.discountPrice} onChange={(e) => { const n = [...form.packs]; n[idx].discountPrice = e.target.value; setForm({ ...form, packs: n }); }} style={inp} />
+                        <input type="number" placeholder="Deliv. ₹" title="Per-pack delivery charge (₹)" value={pk.packDeliveryCharge ?? 0} onChange={(e) => { const n = [...form.packs]; n[idx].packDeliveryCharge = e.target.value; setForm({ ...form, packs: n }); }} style={inp} />
                         <label style={{ fontSize: '0.78rem', display: 'flex', gap: 4, alignItems: 'center' }}>
                           <input type="checkbox" checked={pk.allowMixedColors} onChange={(e) => { const n = [...form.packs]; n[idx].allowMixedColors = e.target.checked; setForm({ ...form, packs: n }); }} /> Mix Colors
                         </label>
@@ -2640,7 +2641,16 @@ export default function AdminDashboardPage() {
               </div>
               <div>
                 <label style={lbl}>Free Delivery Threshold (₹)</label>
-                <input type="number" value={settings.freeDeliveryThreshold || 0} onChange={(e) => setSettings({ ...settings, freeDeliveryThreshold: e.target.value })} style={inp} />
+                <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                  <input type="number" value={settings.freeDeliveryThreshold ?? 0} onChange={(e) => setSettings({ ...settings, freeDeliveryThreshold: e.target.value })} style={inp} />
+                  <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: '0.8rem', whiteSpace: 'nowrap' }}>
+                    <input type="checkbox" checked={settings.freeDeliveryThresholdEnabled !== false} onChange={(e) => setSettings({ ...settings, freeDeliveryThresholdEnabled: e.target.checked })} /> Enable
+                  </label>
+                </div>
+              </div>
+              <div>
+                <label style={lbl}>Default Delivery Charge (₹)</label>
+                <input type="number" value={settings.defaultDeliveryCharge ?? 0} onChange={(e) => setSettings({ ...settings, defaultDeliveryCharge: e.target.value })} style={inp} />
               </div>
             </div>
             <div>
