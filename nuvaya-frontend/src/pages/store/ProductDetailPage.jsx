@@ -11,7 +11,7 @@ import ProductReviewsSection from '../../components/product/ProductReviewsSectio
 export default function ProductDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { addItem } = useCart();
+  const { addItem, storeSettings } = useCart();
   const { openCustomCelebration, setTrayExpanded } = useComboBox();
   const { isWishlisted, toggleWishlist } = useWishlist();
   const [product, setProduct] = useState(null);
@@ -547,7 +547,7 @@ export default function ProductDetailPage() {
 
         <div style={{ marginTop: 12 }}>
           <a
-            href={`https://wa.me/919304000000?text=${encodeURIComponent(`Assalamu Alaikum NUVAYA! I want to order *${product.name}*${selectedColor ? ` (Color: ${selectedColor})` : ''}${selectedSize ? ` (Size: ${selectedSize})` : ''} - Price: ₹${Number(activePrice).toLocaleString('en-IN')}. Please help me place this order.`)}`}
+            href={`https://wa.me/${String(storeSettings?.whatsappNumber || '').replace(/\D/g, '')}?text=${encodeURIComponent(`Assalamu Alaikum NUVAYA! I want to order *${product.name}*${selectedColor ? ` (Color: ${selectedColor})` : ''}${selectedSize ? ` (Size: ${selectedSize})` : ''} - Price: ₹${Number(activePrice).toLocaleString('en-IN')}. Please help me place this order.`)}`}
             target="_blank"
             rel="noopener noreferrer"
             style={{
