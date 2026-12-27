@@ -330,7 +330,12 @@ export default function ProductDetailPage() {
       <div>
         <div style={{ fontSize: '0.8rem', letterSpacing: '0.1em', color: 'var(--brand-soft-brown)', fontWeight: 700 }}>{product.parentCategoryName ? `${product.parentCategoryName} › ${product.categoryName}` : product.categoryName} • SKU: {product.sku}</div>
         <h1 style={{ fontSize: '2.15rem', margin: '4px 0 8px' }}>{product.name}</h1>
-        <div style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: 12 }}>₹{Number(activePrice).toLocaleString('en-IN')}</div>
+        <div style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: 6 }}>₹{Number(activePrice).toLocaleString('en-IN')}</div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, fontSize: '0.78rem', fontWeight: 600, color: '#1E6F50', marginBottom: 14 }}>
+          <span>✓ UPI / Card / COD</span>
+          <span>✓ Ships in 24 hrs</span>
+          <span>✓ Easy Exchange</span>
+        </div>
         <p style={{ color: 'var(--text-muted)', marginBottom: 14, fontSize: '0.93rem', lineHeight: 1.55 }}>{product.description}</p>
 
         {product.colors?.length > 0 && (
@@ -538,6 +543,26 @@ export default function ProductDetailPage() {
           >
             {copiedShare ? <><Check size={16} /> Copied</> : <><Share2 size={16} /> Share</>}
           </button>
+        </div>
+
+        <div style={{ marginTop: 12 }}>
+          <a
+            href={`https://wa.me/919304000000?text=${encodeURIComponent(`Assalamu Alaikum NUVAYA! I want to order *${product.name}*${selectedColor ? ` (Color: ${selectedColor})` : ''}${selectedSize ? ` (Size: ${selectedSize})` : ''} - Price: ₹${Number(activePrice).toLocaleString('en-IN')}. Please help me place this order.`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              fontSize: '0.82rem',
+              fontWeight: 700,
+              color: '#1E6F50',
+              textDecoration: 'underline',
+              textUnderlineOffset: 3,
+            }}
+          >
+            Confused? Order on WhatsApp instead →
+          </a>
         </div>
 
         <div style={{ marginTop: 24, paddingTop: 18, borderTop: '1px solid var(--border-sand)', fontSize: '0.88rem', color: 'var(--text-muted)' }}>

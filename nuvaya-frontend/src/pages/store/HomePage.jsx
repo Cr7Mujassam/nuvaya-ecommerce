@@ -394,6 +394,42 @@ export default function HomePage() {
       </section>
       )}
 
+      {/* How to Order in 3 Easy Steps */}
+      <section style={{ maxWidth: 1240, margin: '0 auto 38px', padding: '0 20px' }}>
+        <div style={{
+          background: '#FAF5EC',
+          border: '1px solid var(--border-sand)',
+          borderRadius: 18,
+          padding: '22px 24px',
+        }}>
+          <div style={{ textAlign: 'center', marginBottom: 16 }}>
+            <span style={{ fontSize: '0.7rem', fontWeight: 800, letterSpacing: '0.18em', color: 'var(--brand-gold-dark)', textTransform: 'uppercase' }}>
+              Simple &amp; Fast Checkout
+            </span>
+            <h3 style={{ fontSize: '1.25rem', color: 'var(--brand-plum)', margin: '4px 0 0' }}>
+              How to Order in 3 Easy Steps
+            </h3>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
+            {[
+              { n: '1', t: 'Pick Your Shade', d: 'Tap any hijab & choose your favorite color.' },
+              { n: '2', t: 'Tap "Buy Now"', d: 'Skip the clutter and go straight to checkout.' },
+              { n: '3', t: 'Address & Pay', d: 'Enter address and pay via UPI, Card, or COD.' },
+            ].map((s) => (
+              <div key={s.n} style={{ background: '#fff', borderRadius: 14, padding: '14px 16px', border: '1px solid var(--border-sand)', display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+                <span style={{ width: 28, height: 28, borderRadius: '50%', background: 'var(--brand-plum)', color: 'var(--brand-gold)', fontWeight: 800, fontSize: '0.84rem', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+                  {s.n}
+                </span>
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--brand-plum)' }}>{s.t}</div>
+                  <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 2 }}>{s.d}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Diverse Style Mix Showcase */}
       <section id="featured-catalog" style={{ maxWidth: 1240, margin: '28px auto 60px', padding: '0 20px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 24, flexWrap: 'wrap', gap: 12 }}>
