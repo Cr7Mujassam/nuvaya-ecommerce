@@ -3,6 +3,41 @@ import { useSearchParams } from 'react-router-dom';
 import { PackageSearch, CheckCircle2, Truck, Clock, PackageCheck, ExternalLink, Copy, Check, AlertCircle } from 'lucide-react';
 import axiosClient from '../../api/axiosClient';
 
+const getCourierTrackingInfo = (courierPartner, trackingId) => {
+  const awb = encodeURIComponent((trackingId || '').trim());
+  const raw = (courierPartner || '').trim();
+  const key = raw.toLowerCase();
+
+  if (key.includes('shiprocket')) {
+    return { name: raw || 'Shiprocket', url: `https://shiprocket.co/tracking/${awb}` };
+  }
+  if (key.includes('delhivery')) {
+    return { name: raw || 'Delhivery', url: `https://www.delhivery.com/track/package/${awb}` };
+  }
+  if (key.includes('blue dart') || key.includes('bluedart')) {
+    return { name: raw || 'Blue Dart', url: `https://www.bluedart.com/tracking?trackFor=0&trackNo=${awb}` };
+  }
+  if (key.includes('xpressbees')) {
+    return { name: raw || 'Xpressbees', url: `https://www.xpressbees.com/shipment/tracking?awbNo=${awb}` };
+  }
+  if (key.includes('dtdc')) {
+    return { name: raw || 'DTDC', url: `https://www.dtdc.in/tracking/shipment-tracking.asp?strCnno=${awb}` };
+  }
+  if (key.includes('ecom')) {
+    return { name: raw || 'Ecom Express', url: `https://ecomexpress.in/tracking/?awb_field=${awb}` };
+  }
+  if (key.includes('shadowfax')) {
+    return { name: raw || 'Shadowfax', url: `https://tracker.shadowfax.in/#/track/${awb}` };
+  }
+  if (key.includes('india post') || key.includes('indiapost')) {
+    return { name: raw || 'India Post', url: `https://www.indiapost.gov.in/_layouts/15/dop.portal.tracking/trackconsignment.aspx` };
+  }
+  if (key.includes('nimbus')) {
+    return { name: raw || 'NimbusPost', url: `https://ship.nimbuspost.com/shipping/tracking/${awb}` };
+  }
+  return { name: raw || 'Courier Partner', url: `https://ship.nimbuspost.com/shipping/tracking/${awb}` };
+};
+
 const STEPS = [
   { key: 'PENDING', label: 'Order Placed', desc: 'Awaiting WhatsApp verification', icon: Clock },
   { key: 'CONFIRMED', label: 'Confirmed', desc: 'Order verified by NuVaya Atelier', icon: CheckCircle2 },
@@ -72,7 +107,7 @@ export default function TrackOrderPage() {
           Track Your Order &amp; Shipment
         </h1>
         <p style={{ color: 'var(--text-muted)', fontSize: '0.94rem', maxWidth: 540, margin: '0 auto' }}>
-          Enter your NuVaya Order ID (e.g. <strong>NVY-20261121-XXXXX</strong>) to view live confirmation status and your NimbusPost courier tracking number.
+          Enter your NuVaya Order ID (e.g. <strong>NVY-20261121-XXXXX</strong>) to view live confirmation status and your courier tracking details.
         </p>
       </div>
 
@@ -158,7 +193,7 @@ export default function TrackOrderPage() {
             }}>
               <div>
                 <div style={{ fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.16em', color: 'var(--brand-gold-dark)', textTransform: 'uppercase' }}>
-                  NimbusPost Courier Tracking
+                  {trackingData.courierPartner ? `${trackingData.courierPartner} Courier Tracking` : 'Courier Shipment Tracking'}
                 </div>
                 {trackingData.trackingId ? (
                   <>
@@ -183,23 +218,26 @@ export default function TrackOrderPage() {
                 ) : (
                   <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginTop: 6 }}>
                     {rawStatus === 'PENDING'
-                      ? 'Your order is currently awaiting confirmation on WhatsApp. Once confirmed & dispatched, your NimbusPost AWB Tracking ID will appear right here.'
-                      : 'Your order is confirmed! Our team is preparing your parcel and will update your NimbusPost AWB Tracking ID shortly.'}
+                      ? 'Your order is currently awaiting confirmation. Once confirmed & dispatched, your AWB Tracking ID and courier link will appear right here.'
+                      : 'Your order is confirmed! Our team is preparing your parcel and will update your AWB Tracking ID shortly.'}
                   </p>
                 )}
               </div>
 
-              {trackingData.trackingId && (
-                <a
-                  href={`https://ship.nimbuspost.com/shipping/tracking/${encodeURIComponent(trackingData.trackingId)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-primary"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '12px 20px', borderRadius: 12, fontSize: '0.8rem' }}
-                >
-                  Track Live on NimbusPost <ExternalLink size={15} />
-                </a>
-              )}
+              {trackingData.trackingId && (() => {
+                const info = getCourierTrackingInfo(trackingData.courierPartner, trackingData.trackingId);
+                return (
+                  <a
+                    href={info.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-primary"
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '12px 20px', borderRadius: 12, fontSize: '0.8rem' }}
+                  >
+                    Track Live on {info.name} <ExternalLink size={15} />
+                  </a>
+                );
+              })()}
             </div>
 
             {rawStatus !== 'CANCELLED' && (

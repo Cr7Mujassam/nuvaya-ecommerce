@@ -2208,24 +2208,23 @@ export default function AdminDashboardPage() {
                   </button>
                   <div style={{ background: 'var(--bg-cream)', padding: 10, borderRadius: 10, border: '1px solid var(--border-sand)', display: 'grid', gap: 6, textAlign: 'left' }}>
                     <span style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--brand-gold-dark)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-                      NimbusPost Shipment Tracking
+                      Shipment Tracking (All Couriers)
                     </span>
                     <input
-                      placeholder="NimbusPost AWB / Tracking ID"
+                      placeholder="AWB / Tracking ID"
                       value={trackingDrafts[o.id]?.trackingId !== undefined ? trackingDrafts[o.id].trackingId : (o.trackingId || '')}
                       onChange={(e) => setTrackingDrafts((prev) => ({
                         ...prev,
                         [o.id]: {
                           trackingId: e.target.value,
-                          courierPartner: prev[o.id]?.courierPartner !== undefined ? prev[o.id].courierPartner : (o.courierPartner || ''),
+                          courierPartner: prev[o.id]?.courierPartner !== undefined ? prev[o.id].courierPartner : (o.courierPartner || 'NimbusPost'),
                         },
                       }))}
                       style={{ padding: '7px 10px', borderRadius: 7, border: '1px solid var(--border-sand)', fontSize: '0.8rem' }}
                     />
                     <div style={{ display: 'flex', gap: 6 }}>
-                      <input
-                        placeholder="Courier (e.g. Delhivery)"
-                        value={trackingDrafts[o.id]?.courierPartner !== undefined ? trackingDrafts[o.id].courierPartner : (o.courierPartner || '')}
+                      <select
+                        value={trackingDrafts[o.id]?.courierPartner !== undefined ? trackingDrafts[o.id].courierPartner : (o.courierPartner || 'NimbusPost')}
                         onChange={(e) => setTrackingDrafts((prev) => ({
                           ...prev,
                           [o.id]: {
@@ -2233,16 +2232,26 @@ export default function AdminDashboardPage() {
                             courierPartner: e.target.value,
                           },
                         }))}
-                        style={{ padding: '7px 10px', borderRadius: 7, border: '1px solid var(--border-sand)', fontSize: '0.8rem', flex: 1, minWidth: 0 }}
-                      />
+                        style={{ padding: '7px 10px', borderRadius: 7, border: '1px solid var(--border-sand)', fontSize: '0.8rem', flex: 1, minWidth: 0, background: '#fff' }}
+                      >
+                        <option value="NimbusPost">NimbusPost</option>
+                        <option value="Shiprocket">Shiprocket</option>
+                        <option value="Delhivery">Delhivery</option>
+                        <option value="Blue Dart">Blue Dart</option>
+                        <option value="Xpressbees">Xpressbees</option>
+                        <option value="DTDC">DTDC</option>
+                        <option value="Ecom Express">Ecom Express</option>
+                        <option value="Shadowfax">Shadowfax</option>
+                        <option value="India Post">India Post</option>
+                      </select>
                       <button
                         type="button"
                         onClick={async () => {
                           const draft = trackingDrafts[o.id] || {};
                           const tid = draft.trackingId !== undefined ? draft.trackingId : (o.trackingId || '');
-                          const cp = draft.courierPartner !== undefined ? draft.courierPartner : (o.courierPartner || '');
+                          const cp = draft.courierPartner !== undefined ? draft.courierPartner : (o.courierPartner || 'NimbusPost');
                           await updateOrderStatus(o.id, o.status, tid, cp);
-                          alert(`Tracking details saved for ${o.orderReference}`);
+                          alert(`Tracking details saved (${cp}) for ${o.orderReference}`);
                         }}
                         style={{ padding: '7px 12px', borderRadius: 7, border: 'none', background: 'var(--brand-plum)', color: '#FAF6EE', fontSize: '0.75rem', fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap' }}
                       >
